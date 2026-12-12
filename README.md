@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean-macOS-arm64.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/mac-dark.png"><img src="docs/art/mac-light.png" width="31.3%" alt="Download for macOS · Apple silicon"></picture></a>&nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_x64-setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/win-dark.png"><img src="docs/art/win-light.png" width="31.3%" alt="Download for Windows · x64"></picture></a>&nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_amd64.AppImage"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/linux-dark.png"><img src="docs/art/linux-light.png" width="31.3%" alt="Download for Linux · AppImage"></picture></a>
+  <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean-macOS-arm64.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/mac-dark.png"><img src="docs/art/mac-light.png" width="31.3%" alt="Download for macOS · Apple silicon"></picture></a>&nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean_1.1.0_x64-setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/win-dark.png"><img src="docs/art/win-light.png" width="31.3%" alt="Download for Windows · x64"></picture></a>&nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean_1.1.0_amd64.AppImage"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/linux-dark.png"><img src="docs/art/linux-light.png" width="31.3%" alt="Download for Linux · AppImage"></picture></a>
 </p>
 
 <p align="center">
@@ -24,7 +24,19 @@
 
 **Maps and routes.** Rotate the 3D floor plan, replay a cleaning run or see which areas got the most passes. Live maps require a compatible model and a Xiaomi Home session. A saved plan stays available offline for reference.
 
-**Insights and diagnostics.** Compare cleaning times, check part life and inspect the robot’s responses in read-only mode.
+**Robot features.** Open **Overview → Features** to see commands listed for the model, readings received from your robot and which features need Xiaomi Home.
+
+## [What's new in v1.1](https://github.com/tbhworld/BlankClean/releases/tag/v1.1.0)
+
+<p align="center">
+  <a href="docs/activity.png"><img width="48.5%" src="docs/activity.png" alt="Weekly goals and cleaning calendar"></a>&nbsp; <a href="docs/health.png"><img width="48.5%" src="docs/health.png" alt="Robot health and supply life"></a>
+</p>
+
+- **Insights → Activity.** Set weekly goals, pick a date in the calendar and export a monthly PNG with totals only. Maps and room names stay out of the report.
+- **Insights → Health.** Compare battery use and check brush, filter and mop life. When the robot reports remaining hours, the app can estimate replacement dates from past runs.
+- **Map → Map insights.** Compare routes, see pass frequency over up to 30 days, place furniture and link rooms. Gaps show where the app has no recorded pass.
+- **Settings → General.** Enable warnings about possible stalls and low supply life. Choose how many observed runs should trigger a dustbin reminder.
+- **Settings → Privacy.** Local only mode blocks Xiaomi Home sign-in and map requests for every robot in BlankClean. The counter shows cloud requests since launch.
 
 ## Quick start
 
@@ -40,9 +52,9 @@ Try **Demo** without connecting a robot. To change the language, select the **mo
 
 | System | Package | Credential storage |
 | --- | --- | --- |
-| macOS 14+ · Apple silicon | [ZIP](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean-macOS-arm64.zip) | Keychain |
-| Windows x64 · WebView2 | [EXE](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_x64-setup.exe) or [MSI](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_x64_en-US.msi) | Credential Manager |
-| Linux x86-64 | [AppImage](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_amd64.AppImage), [DEB](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_amd64.deb) or [RPM](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean-1.0.0-1.x86_64.rpm) | Secret Service |
+| macOS 14+ · Apple silicon | [ZIP](https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean-macOS-arm64.zip) | Keychain |
+| Windows x64 · WebView2 | [EXE](https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean_1.1.0_x64-setup.exe) or [MSI](https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean_1.1.0_x64_en-US.msi) | Credential Manager |
+| Linux x86-64 | [AppImage](https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean_1.1.0_amd64.AppImage), [DEB](https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean_1.1.0_amd64.deb) or [RPM](https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean-1.1.0-1.x86_64.rpm) | Secret Service |
 
 The macOS build has an ad hoc signature and is not notarized. Windows installers are unsigned. On Linux, unlock Secret Service to save credentials. If storage is unavailable, you can still connect for this session.
 
@@ -64,7 +76,9 @@ Menu bar controls, the widget, voice commands and Shortcuts are macOS-specific. 
 <details>
 <summary><strong>Privacy and troubleshooting</strong></summary>
 
-Route recording is optional and retains up to 20 route maps. Delete them in **History**. Delete a separate saved plan in **Local plan**. Removing a saved connection leaves history, plans and presets in place.
+To receive alerts, keep BlankClean open and allow notifications in system settings. You can minimize the window.
+
+Activity totals use complete runs from the last 250 local records. The time saved estimate uses your manual cleaning speed. Route recording is optional and retains up to 20 route maps. Delete them in **History**. Delete a separate saved plan in **Local plan**. Removing a saved connection leaves history, plans and presets in place.
 
 Before sharing a diagnostic report, review it for personal details. Keep tokens, QR codes, network addresses, maps and personal logs out of public issues.
 

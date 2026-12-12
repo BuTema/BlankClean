@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean-macOS-arm64.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/mac-dark.png"><img src="docs/art/mac-light.png" width="31.3%" alt="Скачать для macOS · Apple silicon"></picture></a>&nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_x64-setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/win-dark.png"><img src="docs/art/win-light.png" width="31.3%" alt="Скачать для Windows · x64"></picture></a>&nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_amd64.AppImage"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/linux-dark.png"><img src="docs/art/linux-light.png" width="31.3%" alt="Скачать для Linux · AppImage"></picture></a>
+  <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean-macOS-arm64.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/mac-dark.png"><img src="docs/art/mac-light.png" width="31.3%" alt="Скачать для macOS · Apple silicon"></picture></a>&nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean_1.1.0_x64-setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/win-dark.png"><img src="docs/art/win-light.png" width="31.3%" alt="Скачать для Windows · x64"></picture></a>&nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean_1.1.0_amd64.AppImage"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/linux-dark.png"><img src="docs/art/linux-light.png" width="31.3%" alt="Скачать для Linux · AppImage"></picture></a>
 </p>
 
 <p align="center">
@@ -24,7 +24,19 @@
 
 **Карта и маршруты.** Вращайте 3D-план, смотрите повтор уборки и проверяйте, где робот проехал несколько раз. Для свежей карты нужна совместимая модель и вход в Xiaomi Home. Сохранённый план доступен без облака.
 
-**Аналитика и диагностика.** Сравнивайте время уборок, следите за износом щёток и фильтра, проверяйте показания в режиме чтения.
+**Возможности робота.** На экране «Обзор» откройте «Возможности». Можно узнать, какие команды доступны по профилю, какие показания пришли от пылесоса и для чего нужен Xiaomi Home.
+
+## [Что нового в v1.1](https://github.com/tbhworld/BlankClean/releases/tag/v1.1.0)
+
+<p align="center">
+  <a href="docs/activity-ru.png"><img width="48.5%" src="docs/activity-ru.png" alt="Недельные цели и календарь уборок"></a>&nbsp; <a href="docs/health-ru.png"><img width="48.5%" src="docs/health-ru.png" alt="Паспорт здоровья робота"></a>
+</p>
+
+- **Аналитика → Активность.** Задайте цели на неделю, выберите день в календаре и сохраните итоги месяца в PNG. В отчёт входят общие цифры без карты и названий комнат.
+- **Аналитика → Здоровье.** Сравнивайте расход заряда и следите за ресурсом щёток, фильтра и салфеток. Если робот передаёт остаток в часах, приложение сможет оценить дату замены по истории уборок.
+- **Карта → Разбор карты.** Сравнивайте маршруты, смотрите частоту проходов за период до 30 дней, отмечайте мебель и привязывайте комнаты. Пробел означает, что проход не записан.
+- **Настройки → Основные.** Включите предупреждения о возможном застревании и низком ресурсе деталей. Напоминание проверить пылесборник срабатывает после выбранного числа уборок.
+- **Настройки → Конфиденциальность.** Режим «Только локальная сеть» блокирует вход в Xiaomi Home и запросы карт для всех роботов в BlankClean. Счётчик показывает число облачных запросов с запуска приложения.
 
 ## Подключение
 
@@ -40,9 +52,9 @@
 
 | Система | Пакет | Где хранится подключение |
 | --- | --- | --- |
-| macOS 14+ · Apple silicon | [ZIP](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean-macOS-arm64.zip) | Связка ключей |
-| Windows x64 · WebView2 | [EXE](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_x64-setup.exe) или [MSI](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_x64_en-US.msi) | Диспетчер учётных данных |
-| Linux x86-64 | [AppImage](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_amd64.AppImage), [DEB](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_amd64.deb) или [RPM](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean-1.0.0-1.x86_64.rpm) | Secret Service |
+| macOS 14+ · Apple silicon | [ZIP](https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean-macOS-arm64.zip) | Связка ключей |
+| Windows x64 · WebView2 | [EXE](https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean_1.1.0_x64-setup.exe) или [MSI](https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean_1.1.0_x64_en-US.msi) | Диспетчер учётных данных |
+| Linux x86-64 | [AppImage](https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean_1.1.0_amd64.AppImage), [DEB](https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean_1.1.0_amd64.deb) или [RPM](https://github.com/tbhworld/BlankClean/releases/download/v1.1.0/BlankClean-1.1.0-1.x86_64.rpm) | Secret Service |
 
 Версия для Mac подписана локально без нотариализации Apple. Установщики для Windows без подписи издателя. В Linux для сохранения входа разблокируйте Secret Service. Если хранилище недоступно, подключение работает в текущем сеансе.
 
@@ -64,7 +76,9 @@
 <details>
 <summary><strong>Конфиденциальность и отчёты об ошибках</strong></summary>
 
-Запись маршрутов включается отдельно. Она сохраняет до 20 карт. Их можно удалить в истории. Для удаления отдельной копии откройте локальный план. После удаления подключения сводки, сценарии и планы остаются на компьютере.
+Для уведомлений оставьте приложение открытым и разрешите уведомления в системе. Окно можно свернуть.
+
+Статистика учитывает полные уборки из последних 250 записей на компьютере. Экономия времени зависит от заданной скорости ручной уборки. Запись маршрутов включается отдельно. Она сохраняет до 20 карт. Их можно удалить в истории. Для удаления отдельной копии откройте локальный план. После удаления подключения сводки, сценарии и планы остаются на компьютере.
 
 Проверяйте отчёт перед отправкой. Не публикуйте токены, QR-коды, адреса, планы квартиры или личные журналы.
 

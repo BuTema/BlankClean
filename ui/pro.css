@@ -1,0 +1,663 @@
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inline input,
+.switch input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--blue);
+}
+.brand img {
+  margin-left: -3px;
+}
+#arena {
+  position: absolute;
+  inset: 113px 0 59px;
+  cursor: grab;
+  touch-action: none;
+  isolation: isolate;
+}
+#arena canvas {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 11px 9px #0e234529);
+  width: 100%;
+  height: 100%;
+}
+#arena:active {
+  cursor: grabbing;
+}
+#map.drawing #arena {
+  cursor: crosshair;
+}
+#map {
+  border-radius: 26px;
+  background: radial-gradient(var(--line) 0.8px, transparent 1px) 50% 50%/18px 18px;
+}
+#map .topline {
+  align-items: center;
+}
+#map #subtitle {
+  font-size: 12px;
+}
+#atlasTools {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 85px;
+  z-index: 5;
+  gap: 1px;
+  background: var(--panel);
+  box-shadow: var(--smallShadow);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 3px;
+}
+#atlasTools button {
+  background: none;
+  border-radius: 20px;
+  white-space: nowrap;
+  min-height: 31px;
+  font-size: 12px;
+  padding: 0 12px;
+  gap: 5px;
+}
+#atlasTools button:hover {
+  background: var(--block);
+}
+#atlasTools button.selected {
+  color: var(--accent);
+  background: var(--select);
+}
+#atlasTools .ico {
+  width: 16px;
+  height: 16px;
+}
+#sceneLabels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#sceneLabels .mapTag {
+  pointer-events: auto;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 4px 11px;
+  min-height: 25px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 12px;
+  box-shadow: 0 2px 6px #0a162329;
+  white-space: nowrap;
+  display: block;
+  max-width: 128px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#sceneLabels .mapTag:hover,
+#sceneLabels .mapTag.chosen {
+  color: white;
+  background: var(--blue);
+}
+#map #viewport {
+  top: 119px;
+}
+#map #empty {
+  background: var(--bg);
+  border-radius: 26px;
+  border: 1px solid var(--border);
+}
+#map #roomlist {
+  bottom: 73px;
+  max-height: 68px;
+}
+#map.picking #arena {
+  bottom: 128px;
+}
+#mapHint {
+  position: absolute;
+  bottom: 32px;
+  left: 56%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--off);
+  font-weight: 500;
+  pointer-events: none;
+  text-align: center;
+  max-width: 57%;
+}
+#scrub,
+#zoneConfirm {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--panel);
+  padding: 4px 6px;
+  border-radius: 22px;
+  gap: 5px;
+  max-width: 94%;
+  white-space: nowrap;
+  box-shadow: var(--smallShadow);
+  font-size: 12px;
+}
+#scrub input {
+  margin: 0;
+  height: 24px;
+  accent-color: var(--blue);
+  width: clamp(135px, 17vw, 310px);
+}
+#scrubPct {
+  width: 34px;
+}
+#zoneConfirm span {
+  padding-left: 12px;
+}
+#sendZone {
+  background: var(--blue);
+  min-height: 34px;
+}
+#map:has(#scrub:not([hidden])) :is(.mapbar, #roomlist, #mapHint, #scope),
+#map.drawing :is(.mapbar, #roomlist, #scope),
+#map.historyView :is(#empty, #roomlist) {
+  display: none;
+}
+#map:has(#scrub:not([hidden])) #arena,
+#map.drawing #arena {
+  bottom: 70px;
+}
+#map.historyView #title,
+#map.historyView #subtitle {
+  font-size: 0;
+}
+#map.historyView #title:after {
+  font-size: 25px;
+  content: 'Архив уборок';
+}
+#map.historyView #subtitle:after {
+  font-size: 13px;
+  content: 'Просмотр записи';
+}
+body:has(#map:not([hidden]).historyView) aside,
+body:has(#map:not([hidden]).drawing) aside {
+  pointer-events: none;
+  opacity: 0.5;
+}
+#map .mapbar {
+  bottom: 19px;
+  left: 19px;
+  right: 19px;
+}
+#map .mapbar button {
+  min-height: 32px;
+}
+@media (max-height: 700px), (max-width: 1010px) {
+  #map {
+    padding: 10px 12px;
+  }
+  #atlasTools {
+    top: 65px;
+  }
+  #arena,
+  #map #viewport {
+    top: 94px;
+  }
+  #mapHint {
+    font-size: 11px;
+    bottom: 24px;
+  }
+}
+/* Dashboard and settings */
+#nav button {
+  padding-inline: 10px;
+}
+#mac,
+#advanced,
+dialog .dismiss {
+  width: 35px;
+  height: 35px;
+  min-height: 35px;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 100%;
+}
+#advanced {
+  width: 39px;
+  height: 39px;
+  background: var(--surface);
+  box-shadow: var(--smallShadow);
+}
+#mac .ico {
+  width: 16px;
+}
+.vacButtons,
+.dialogButtons,
+.between,
+.switch,
+.runRow,
+.scenario,
+.chartLegend,
+.compareRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.between,
+.chartLegend,
+.switch {
+  justify-content: space-between;
+}
+.account {
+  gap: 9px;
+}
+main.analysisPage {
+  grid-template-columns: 1fr;
+}
+main.analysisPage > aside {
+  display: none;
+}
+#insights {
+  padding: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#insights > .between {
+  padding: 0 6px;
+}
+#insights h1 {
+  font-size: 25px;
+}
+#insights h2 {
+  font-size: 18px;
+  letter-spacing: -0.4px;
+}
+#insights #brainSub {
+  margin-bottom: 0;
+}
+.scrollBody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 1px 3px 4px;
+  scrollbar-width: thin;
+}
+.scoreRow,
+.insGrid,
+.tuneGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+.scoreRow {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 15px;
+}
+.tile {
+  border-radius: 23px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  padding: 21px 24px;
+  min-width: 0;
+  box-shadow: var(--shadow);
+}
+.scoreRow .tile {
+  padding: 15px 23px;
+}
+.scoreRow p {
+  margin: 0 0 4px;
+}
+.scoreRow strong,
+#estimate {
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  font-size: clamp(23px, 2.1vw, 34px);
+}
+#estimate {
+  margin: 11px 0 0;
+  color: var(--accent);
+  font-size: 23px;
+}
+.tile svg {
+  width: 100%;
+  height: clamp(60px, 10vh, 105px);
+  margin-top: 7px;
+  overflow: visible;
+}
+.tile .chartLegend {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--off);
+}
+#summary .tile p {
+  font-size: 13px;
+  margin-bottom: 0;
+}
+#analysis #forecast {
+  font-size: 12px;
+}
+.hintRow {
+  padding-top: 13px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.hintRow h3 {
+  color: var(--accent);
+}
+#summary .hintRow p {
+  margin-top: 3px;
+}
+#wear,
+#modesCompare {
+  margin-top: 13px;
+}
+.partTime,
+.compareRow {
+  min-height: 34px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.partTime strong,
+.compareRow strong {
+  font-weight: 510;
+}
+.compareRow span {
+  width: 118px;
+}
+.compareRow small {
+  font-size: 12px;
+  min-width: 76px;
+  text-align: right;
+  color: var(--off);
+}
+.compareRow strong {
+  text-align: right;
+  width: 77px;
+}
+.paceBar {
+  flex: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  height: 6px;
+  background: var(--block);
+}
+.paceBar b {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  border-radius: 10px;
+}
+#live > .between {
+  margin-bottom: 9px;
+  padding-inline: 5px;
+}
+#charts strong {
+  font-size: 19px;
+  font-weight: 510;
+  font-variant-numeric: tabular-nums;
+}
+#charts .tile {
+  padding-block: 15px;
+}
+#charts svg {
+  height: clamp(65px, 10.6vh, 135px);
+}
+.noData {
+  min-height: 64px;
+  display: grid;
+  place-items: center;
+}
+.runRow {
+  display: grid;
+  grid-template-columns: 1.2fr 2fr 1fr 1fr 0.9fr 103px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.runRow button,
+.scenario button,
+#sceneRooms button {
+  border-radius: 16px;
+  color: var(--accent);
+  padding: 6px 12px;
+  min-height: 30px;
+  font-size: 13px;
+}
+.runRow small {
+  color: var(--off);
+  text-align: center;
+}
+#clearHistory {
+  color: var(--red);
+  font-size: 13px;
+}
+.wide {
+  width: 514px;
+  padding: 25px;
+  overflow: auto;
+}
+.wide h2 {
+  font-size: 22px;
+}
+.dialogButtons button {
+  margin: 0;
+  flex: 1;
+  font-size: 13px;
+  min-height: 40px;
+}
+.dialogButtons .primary {
+  min-height: 40px;
+}
+.tuneGrid {
+  align-items: center;
+  gap: 8px 19px;
+}
+#settingsList label {
+  margin: 6px 0;
+}
+#settingsList input[type='range'] {
+  padding: 0;
+  accent-color: var(--blue);
+}
+#settingsList label.switch,
+dialog label.switch,
+dialog label.inline {
+  display: flex;
+  align-items: center;
+}
+#settingsList label.switch {
+  min-height: 32px;
+}
+#macPanel .switch {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+#macPanel summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 13px;
+}
+#macPanel details p,
+.wide .note {
+  font-size: 12px;
+}
+#settingsResult,
+#macMsg {
+  margin: 10px auto 0;
+  color: var(--accent);
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#settingsResult:empty,
+#macMsg:empty {
+  margin: 0;
+}
+#jobs button {
+  min-height: 42px;
+}
+#jobs p {
+  margin: 9px 0;
+}
+#recipe {
+  color: var(--accent);
+  font-size: 13px;
+}
+#sceneRooms {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+#sceneRooms button {
+  width: auto;
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+#sceneRooms button.chosen {
+  background: var(--blue);
+  color: white;
+}
+.scenario {
+  border-top: 1px solid var(--line);
+  margin-top: 15px;
+  padding-top: 13px;
+}
+.scenario div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.scenario p {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+.scenario button {
+  margin: 0;
+  width: auto;
+}
+#confirmAction p {
+  overflow-wrap: anywhere;
+}
+#confirmAction {
+  width: 416px;
+}
+#modal #saveline input {
+  flex-shrink: 0;
+}
+#modal #saveline {
+  line-height: 1.4;
+}
+#modal #loginInfo {
+  font-size: 12px;
+  margin: 6px 0;
+}
+#modal button#forget {
+  margin-top: 8px;
+}
+#modal:has(#qrPic:not([hidden])) #forget {
+  display: none;
+}
+#liveButton {
+  color: var(--accent);
+}
+#advanced:hover:enabled {
+  background: var(--hover);
+}
+@media (max-width: 1195px) {
+  #nav button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  #nav button .ico {
+    display: none;
+  }
+  #connect {
+    padding-inline: 10px;
+  }
+  .brand {
+    gap: 5px;
+  }
+  .account {
+    gap: 7px;
+  }
+}
+@media (max-width: 1040px) {
+  .account {
+    gap: 5px;
+  }
+  #connect .ico {
+    display: none;
+  }
+  .brand img {
+    display: none;
+  }
+  #nav button {
+    padding-inline: 7px;
+  }
+  #mac,
+  #theme {
+    height: 31px;
+    width: 31px;
+    min-height: 31px;
+  }
+  #measurement {
+    max-width: 322px;
+  }
+  #engineering .tools {
+    gap: 5px;
+  }
+  #engineering .tools button {
+    padding-inline: 9px;
+  }
+  .tile {
+    padding: 17px;
+  }
+}
+@media (max-height: 710px) {
+  .scoreRow,
+  .insGrid {
+    gap: 9px;
+  }
+  .tile {
+    padding: 14px 17px;
+  }
+  .scoreRow .tile {
+    padding: 12px 17px;
+  }
+  .scoreRow {
+    margin-bottom: 9px;
+  }
+  .wide {
+    padding: 18px 22px;
+  }
+  .partTime,
+  .compareRow {
+    min-height: 27px;
+  }
+  .hintRow {
+    padding-top: 9px;
+    margin-top: 8px;
+  }
+  .tile svg {
+    height: 59px;
+  }
+}
+
+@media (min-width: 1196px) and (max-width: 1260px) {
+  #nav button {
+    padding-inline: 8px;
+  }
+  .account {
+    gap: 7px;
+  }
+}

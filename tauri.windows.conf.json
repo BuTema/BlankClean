@@ -1,0 +1,41 @@
+{
+  "app": {
+    "windows": [
+      {
+        "title": "BlankClean 1.0.0",
+        "width": 1200,
+        "height": 785,
+        "minWidth": 935,
+        "minHeight": 640,
+        "center": true,
+        "backgroundColor": "#eef1f5"
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "resources": {
+      "build/dist/CloudBridge/": "CloudBridge/",
+      "licenses/": "licenses/"
+    },
+    "shortDescription": "Local desktop client for robot vacuums",
+    "publisher": "tbhworld",
+    "windows": {
+      "nsis": {
+        "languages": [
+          "English",
+          "Russian"
+        ],
+        "displayLanguageSelector": true
+      }
+    }
+  }
+}

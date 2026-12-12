@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+<key>CFBundleName</key><string>BlankClean 1.0.0</string>
+<key>CFBundleDisplayName</key><string>BlankClean 1.0.0</string>
+<key>CFBundleExecutable</key><string>BlankClean</string>
+<key>CFBundleIdentifier</key><string>world.blank.clean</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>100</string>
+<key>CFBundleShortVersionString</key><string>1.0.0</string>
+<key>CFBundleIconFile</key><string>BlankClean</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>CFBundleDevelopmentRegion</key><string>ru</string>
+<key>NSBonjourServices</key><array><string>_miio._udp</string></array>
+<key>NSLocalNetworkUsageDescription</key><string>BlankClean ищет роботов в домашней сети и подключается к ним по Wi-Fi для управления и проверки состояния.</string>
+<key>NSMicrophoneUsageDescription</key><string>Пять секунд для голосовой команды после нажатия кнопки в BlankClean.</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>Локальное распознавание короткой команды пылесосу на Mac.</string>
+</dict>
+</plist>

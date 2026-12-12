@@ -1,0 +1,311 @@
+window.confirmAction = (title, text) =>
+  new Promise((resolve) => {
+    const d = $('#confirmAction')
+    if (d.open) {
+      resolve(false)
+      return
+    }
+    $('#confirmName').textContent = title
+    $('#confirmBody').textContent = text
+    let confirmed = false
+    $('#doAction').onclick = () => {
+      confirmed = true
+      d.close()
+    }
+    $('#cancelAction').onclick = () => d.close()
+    d.onclose = () => resolve(confirmed)
+    d.showModal()
+  })
+;(() => {
+  const panel = $('#advancedPanel'),
+    msg = (t) => ($('#settingsResult').textContent = t)
+  const specs = [
+    ['route', 'Маршрут', ['Быстрый', 'Обычный', 'Тщательный'], 1],
+    ['avoid', 'Обход препятствий', ['Меньше касаний', 'Больше охват'], 0],
+    ['carpet', 'Ковры', ['Автоматически', 'Объехать', 'Игнорировать', 'Пересечь'], 0],
+    ['volume', 'Громкость'],
+    ['boost', 'Усиление на коврах'],
+    ['first', 'Сначала ковры'],
+    ['deep', 'Глубокая чистка ковров'],
+    ['padSwing', 'Выдвигать салфетку'],
+    ['brushSwing', 'Выдвигать боковую щётку'],
+  ]
+  const fields = new Map()
+  const available = () => online && !authBusy && !busy && !awaiting && !armed && !engineering.reading
+  const choices = () => data.rooms || []
+  const localKey = () => 'bc4.scenes.' + (demo ? 'demo' : data.unit)
+  const getScenes = () => {
+    try {
+      return JSON.parse(localStorage.getItem(localKey()) || '[]')
+    } catch {
+      return []
+    }
+  }
+  function settings() {
+    const grid = $('#settingsList')
+    grid.replaceChildren()
+    fields.clear()
+    for (const [key, label, options, first] of specs) {
+      if (!writable(key)) continue
+      const row = document.createElement('label')
+      const header = document.createElement('span')
+      header.textContent = label
+      row.append(header)
+      let field = document.createElement(options ? 'select' : 'input')
+      field.id = 'set-' + key
+      if (options) {
+        options.forEach((value, i) => writable(key, i + first) && field.add(new Option(value, i + first)))
+        field.value = data[key] ?? ''
+      } else if (key === 'volume') {
+        field.type = 'range'
+        field.min = 0
+        field.max = 100
+        field.value = data[key] ?? 0
+        field.oninput = () => (header.textContent = label + ' · ' + field.value + '%')
+        field.oninput()
+      } else {
+        field.type = 'checkbox'
+        field.checked = Boolean(data[key])
+        row.className = 'switch'
+      }
+      row.append(field)
+      if (data[key] == null) {
+        field.disabled = true
+        header.textContent += ' · нет данных'
+      }
+      fields.set(key, { field, initial: Number(data[key]) })
+      grid.append(row)
+    }
+    $('[data-pane=tune]').hidden = !fields.size
+    $('[data-pane=jobs]').hidden = !['zone', 'skip', 'spot'].some(supports)
+    $('[data-pane=scenes]').hidden = !['mode', 'water', 'fan', 'times'].some((k) => writable(k))
+    $('#pickZone').hidden = $('#pickZone').nextElementSibling.hidden = !supports('zone')
+    $('#spot').hidden = $('#spot').nextElementSibling.hidden = !supports('spot')
+    $('#skip').hidden = $('#skipRoom').parentElement.hidden = !supports('skip')
+    $('#skipRoom').replaceChildren(
+      new Option('Выберите комнату', ''),
+      ...choices().map((r) => new Option(r.name, r.id)),
+    )
+    $('#skip').disabled = !running() || !choices().length
+    $('#spot').disabled = ![1, 2, 9].includes(data.status)
+    $('#pickZone').disabled = !demo && (!mapSrc || offline.active)
+    $('#sceneRooms').replaceChildren()
+    for (const r of choices()) {
+      const b = document.createElement('button')
+      b.textContent = r.name
+      b.dataset.pick = r.id
+      b.classList.toggle('chosen', some && selected.includes(r.id))
+      b.onclick = () => b.classList.toggle('chosen')
+      $('#sceneRooms').append(b)
+    }
+    $('#recipe').textContent = recipe(data)
+    list()
+  }
+  function recipe(obj) {
+    return [
+      modes[obj.mode - 1]?.[1],
+      levels.fan[obj.fan],
+      obj.mode === 1 || obj.water == null ? null : 'Вода · ' + levels.water[obj.water],
+      obj.times == null ? null : obj.times + '×',
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  }
+  async function apply(entries) {
+    if (!available()) return false
+    busy = true
+    update()
+    let done = 0
+    panel.querySelectorAll('button,input,select').forEach((n) => {
+      if (!n.disabled) {
+        n.disabled = true
+        n.dataset.locked = '1'
+      }
+    })
+    try {
+      for (const [key, v] of entries) {
+        if (!demo) {
+          try {
+            await command(key, v)
+            engineering.ack(key, [], true)
+          } catch (err) {
+            engineering.ack(key, [], false)
+            throw err
+          }
+        }
+        data[key] = typeof data[key] === 'boolean' ? Boolean(v) : v
+        done++
+      }
+      msg(demo ? 'Демо · применено изменений ' + done : 'Команд принято · ' + done)
+      return true
+    } catch (e) {
+      msg('Принято ' + done + ' из ' + entries.length + '. ' + String(e))
+      return false
+    } finally {
+      for (const n of panel.querySelectorAll('[data-locked]')) {
+        n.disabled = false
+        delete n.dataset.locked
+      }
+      busy = false
+      update()
+      if (!demo) setTimeout(poll, 1200)
+    }
+  }
+  $('#applySettings').onclick = async () => {
+    let entries = []
+    fields.forEach(({ field, initial }, key) => {
+      const v = field.type === 'checkbox' ? Number(field.checked) : +field.value
+      if (!field.disabled && v !== initial) entries.push([key, v])
+    })
+    if (!entries.length) return msg('Нет изменений.')
+    if (await apply(entries)) settings()
+  }
+  function pane(name) {
+    msg(demo ? 'Демонстрация · без отправки команд' : '')
+    $$('[data-pane]').forEach((b) => {
+      b.classList.toggle('selected', b.dataset.pane === name)
+      $('#' + b.dataset.pane).hidden = b.dataset.pane !== name
+    })
+  }
+  for (const b of $$('[data-pane]')) b.onclick = () => pane(b.dataset.pane)
+  $('#advanced').onclick = () => {
+    if (!available()) return
+    settings()
+    pane($('[data-pane]:not([hidden])')?.dataset.pane || 'scenes')
+    panel.showModal()
+  }
+  panel.oncancel = (e) => {
+    if (busy) e.preventDefault()
+  }
+  $$('.dismiss').forEach((b) => (b.onclick = () => !authBusy && b.closest('dialog').close()))
+  $('#pickZone').onclick = async () => {
+    panel.close()
+    await tabTo('map')
+    if (!atlas.editing) $('#zone').click()
+  }
+  async function job(op, ids) {
+    if (!available() || (op === 'skip' && (!running() || !ids.length)))
+      return msg('Проверьте состояние и выберите комнату.')
+    if (
+      !demo &&
+      !(await confirmAction(
+        op === 'skip' ? 'Пропустить комнату?' : 'Запустить точечную уборку?',
+        op === 'skip'
+          ? 'Выбрано · ' + choices().find((r) => r.id === ids[0])?.name
+          : 'Робот начнёт уборку рядом с собой.',
+      ))
+    )
+      return
+    if (!available() || (op === 'skip' && !running())) return
+    panel.close()
+    if (demo) {
+      if (op === 'skip') {
+        demoOrder = demoOrder.filter((id) => id !== ids[0])
+        stage = 0
+        if (!demoOrder.length) simulate('home')
+      } else {
+        simulate('start', 0, [10])
+        demoBox = [Math.max(53, demoPos[0] - 36), Math.max(40, demoPos[1] - 36), 72, 72]
+      }
+      update()
+      tabTo('map')
+      return
+    }
+    try {
+      busy = true
+      update()
+      await command(op, 0, ids)
+      engineering.ack(op, ids, true)
+      toast('Команда принята. Проверьте состояние пылесоса.')
+    } catch (e) {
+      engineering.ack(op, ids, false)
+      toast(e)
+    } finally {
+      busy = false
+      update()
+      setTimeout(poll, 750)
+    }
+  }
+  $('#spot').onclick = () => job('spot', [])
+  $('#skip').onclick = () => job('skip', $('#skipRoom').value ? [+$('#skipRoom').value] : [])
+  $('#saveScene').onclick = () => {
+    const name = $('#sceneName').value.trim(),
+      rooms = $$('#sceneRooms button.chosen').map((n) => +n.dataset.pick)
+    if (!name) return msg('Введите название сценария.')
+    const { mode, fan, water, times } = data
+    if (![mode, fan, water, times].some(Number.isInteger)) return msg('Дождитесь загрузки всех настроек.')
+    const row = {
+      name,
+      mode,
+      fan,
+      water,
+      times,
+      rooms,
+      labels: rooms.map((x) => choices().find((r) => r.id === x)?.name),
+    }
+    const scenes = getScenes()
+    if (scenes.length >= 50) return msg('Сохранено 50 сценариев. Удалите ненужные.')
+    scenes.unshift(row)
+    localStorage.setItem(localKey(), JSON.stringify(scenes))
+    $('#sceneName').value = ''
+    msg('Сохранено · ' + (rooms.length ? row.labels.join(', ') : 'вся квартира'))
+    list()
+  }
+  function list() {
+    const scenes = getScenes(),
+      target = $('#scenarios')
+    target.replaceChildren()
+    scenes.forEach((s, i) => {
+      const row = document.createElement('div')
+      row.className = 'scenario'
+      const l = document.createElement('div'),
+        strong = document.createElement('strong'),
+        info = document.createElement('p')
+      strong.textContent = s.name
+      info.textContent = (s.rooms.length ? s.labels.join(', ') : 'Вся квартира') + ' · ' + recipe(s)
+      l.append(strong, info)
+      const start = document.createElement('button')
+      start.textContent = 'Выбрать'
+      start.onclick = async () => {
+        if (s.rooms.some((id, i) => !choices().some((r) => r.id === id && r.name === s.labels[i])))
+          return msg('Комнаты изменились. Сохраните сценарий заново.')
+        if (
+          !demo &&
+          !(await confirmAction(
+            'Применить «' + s.name + '»?',
+            'Настройки будут отправлены пылесосу. Для запуска уборки нажмите основную кнопку отдельно.',
+          ))
+        )
+          return
+        const entries = ['mode', 'fan', 'water', 'times']
+          .filter(
+            (k) =>
+              writable(k, s[k]) &&
+              Number.isInteger(s[k]) &&
+              !((s.mode === 1 && k === 'water') || (s.mode === 2 && k === 'fan')) &&
+              data[k] !== s[k],
+          )
+          .map((k) => [k, s[k]])
+        if (await apply(entries)) {
+          some = s.rooms.length > 0
+          selected = [...s.rooms]
+          panel.close()
+          mapView()
+          tabTo('overview')
+          toast('Сценарий выбран · ' + s.name)
+        }
+      }
+      const del = document.createElement('button')
+      del.innerHTML = icon('x')
+      del.title = 'Удалить сценарий'
+      del.onclick = async () => {
+        if (!(await confirmAction('Удалить сценарий?', s.name))) return
+        scenes.splice(i, 1)
+        localStorage.setItem(localKey(), JSON.stringify(scenes))
+        list()
+      }
+      row.append(l, start, del)
+      target.append(row)
+    })
+  }
+})()

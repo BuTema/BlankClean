@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BlankClean 1.0.0</title>
+    <script defer src="platform.js"></script>
+    <script defer src="icons.js"></script>
+    <script defer src="studio.js"></script>
+    <script defer src="plan.js"></script>
+    <link rel="stylesheet" href="engineering.css" />
+    <link rel="stylesheet" href="app.css" />
+    <script defer src="catalog.js"></script>
+    <link rel="stylesheet" href="pro.css" />
+    <script defer src="three.min.js"></script>
+    <script defer src="atlas.js"></script>
+    <script defer src="models.js"></script>
+    <script defer src="showroom.js"></script>
+    <script defer src="fleet.js"></script>
+    <link rel="stylesheet" href="fleet.css" />
+    <link rel="stylesheet" href="network.css" />
+    <script defer src="network.js"></script>
+    <script defer src="offline.js"></script>
+    <script defer src="app.js"></script>
+    <script defer src="engineering.js"></script>
+    <script defer src="brain.js"></script>
+    <script defer src="controls.js"></script>
+    <script defer src="desktop.js"></script>
+  </head>
+  <body>
+    <header data-tauri-drag-region>
+      <button class="brand" id="fleetBtn" title="Мои роботы" aria-label="Мои роботы">
+        <img width="28" height="28" src="mark.png" alt="" /><span id="brandName">BlankClean</span
+        ><i>chevron-down</i>
+      </button>
+      <nav id="nav" class="seg" aria-label="Разделы">
+        <button data-page="overview"><i>robot-vacuum</i>Обзор</button>
+        <button data-page="map"><i>map</i>Карта</button
+        ><button data-page="remote"><i>gamepad-2</i>Пульт</button
+        ><button data-page="service"><i>wrench</i>Ресурс</button>
+        <button data-page="insights"><i>chart-no-axes-combined</i>Аналитика</button
+        ><button data-page="engineering" title="Инженерный режим"><i>cpu</i>Диагностика</button>
+      </nav>
+      <div class="account">
+        <button id="mac" title="Интеграция с macOS" aria-label="Интеграция с macOS"><i>monitor</i></button
+        ><button id="theme" title="Тёмная тема" aria-label="Тёмная тема"><i>moon</i></button
+        ><span id="badge">Демо</span><button id="connect"><i>wifi</i><span>Подключить</span></button>
+      </div>
+    </header>
+    <dialog id="reportView">
+      <div class="modalTitle">
+        <h2>Диагностический отчёт</h2>
+        <button id="exitReport" title="Закрыть отчёт"><i>x</i></button>
+      </div>
+      <p>
+        В отчёт входят версия прошивки, показания и результаты команд. Адрес сети, токены, карта и названия
+        комнат исключены.
+      </p>
+      <textarea id="reportText" aria-label="JSON" readonly spellcheck="false"></textarea>
+      <button id="copyReport" class="primary"><i>clipboard-copy</i>Скопировать JSON</button>
+      <p id="copied" role="status"></p>
+    </dialog>
+    <main>
+      <section id="space">
+        <div id="overview" class="page">
+          <div class="intro">
+            <h1 id="robotName">Xiaomi S40 Pro</h1>
+            <div class="hero-status"><b></b><span id="heroStatus"></span></div>
+          </div>
+          <div class="studio">
+            <div class="viewer" id="showroom" hidden></div>
+            <div class="product">
+              <div class="sonar"></div>
+              <div class="floorShadow"></div>
+              <img alt="Схема робота-пылесоса" src="vacuum.svg" draggable="false" />
+            </div>
+          </div>
+          <div class="shortcuts">
+            <button id="myBots"><i>grid-2x2</i>Мои роботы</button>
+            <button id="partsBtn" title="Посмотреть устройство и датчики"><i>scan</i>Устройство</button>
+            <button id="quickMap" title="Открыть карту"><i>map</i>Карта уборки</button>
+          </div>
+          <div id="stats"></div>
+        </div>
+        <div id="map" class="page" hidden>
+          <div class="topline">
+            <div>
+              <h1 id="title">Моя квартира</h1>
+              <p id="subtitle"></p>
+            </div>
+            <div class="seg" id="scope">
+              <button data-scope="all">Вся квартира</button><button data-scope="some">Комнаты</button>
+            </div>
+          </div>
+          <div id="atlasTools">
+            <button id="tilt" title="Переключить 3D и вид сверху"><i>box</i><span>3D</span></button>
+            <button
+              id="rotate"
+              title="Поворот на 30°. Тяните для вращения, Shift + перетаскивание для сдвига"
+            >
+              <i>rotate-cw</i>
+            </button>
+            <button id="heat" title="Плотность проходов"><i>flame</i></button>
+            <button id="replay" title="Повтор маршрута"><i>history</i></button>
+            <button id="zone" title="Выделить зону уборки"><i>square-dashed</i>Зона</button>
+          </div>
+          <div id="arena" hidden><div id="sceneLabels"></div></div>
+          <div id="viewport"><div id="plane"></div></div>
+          <div id="empty" hidden>
+            <i>map</i>
+            <h2>Карта квартиры</h2>
+            <p></p>
+            <div class="planChoices">
+              <button id="choosePlan" class="primary">План на Mac</button>
+              <button id="loadMap"></button>
+            </div>
+          </div>
+          <div class="mapbar">
+            <div class="cluster">
+              <button data-zoom="out" title="Отдалить"><i>minus</i></button
+              ><button data-zoom="reset" title="Вернуть центр" id="scale">100%</button
+              ><button data-zoom="in" title="Приблизить"><i>plus</i></button>
+            </div>
+            <div id="planTools" class="cluster" hidden>
+              <button id="managePlan"><i>map</i>План на Mac</button>
+            </div>
+            <div class="cluster">
+              <button id="center" title="Центрировать карту"><i>focus</i></button>
+            </div>
+          </div>
+          <div id="mapHint" hidden></div>
+          <div id="scrub" class="cluster" hidden>
+            <button id="playback" title="Запуск и пауза повтора"><i>play</i></button
+            ><input
+              id="seek"
+              type="range"
+              min="0"
+              max="1000"
+              value="0"
+              aria-label="Положение на маршруте"
+            /><span id="scrubPct"></span><button id="doneReplay" title="Закрыть повтор"><i>x</i></button>
+          </div>
+          <div id="zoneConfirm" class="cluster" hidden>
+            <span></span><button id="sendZone" class="primary">Убрать зону</button
+            ><button id="quitZone" title="Закрыть"><i>x</i></button>
+          </div>
+          <div id="roomlist" hidden></div>
+        </div>
+        <div class="page" id="remote" hidden>
+          <h1>Ручное управление</h1>
+          <p>Один шаг за нажатие. Держите пылесос в поле зрения.</p>
+          <div class="remoteCentre">
+            <div class="pad">
+              <button data-dir="forward" title="Вперёд"><i>arrow-up</i>W</button>
+              <button data-dir="left" title="Поворот влево"><i>arrow-left</i>A</button>
+              <button data-dir="stop" title="Выйти из ручного режима"><i>square</i>S</button>
+              <button data-dir="right" title="Поворот вправо"><i>arrow-right</i>D</button>
+            </div>
+            <div id="direction"></div>
+            <button id="arm" class="primary"></button>
+            <p>
+              W — вперёд, A и D — поворот. S или Esc — выход.<br />Пульт работает в режиме ожидания вне базы.
+              Режим экспериментальный.
+            </p>
+          </div>
+        </div>
+        <div class="page" id="service" hidden>
+          <h1>Ресурс расходников</h1>
+          <p>Остаток по счётчикам пылесоса</p>
+          <div id="items"></div>
+          <div id="device"></div>
+        </div>
+        <div class="page" hidden id="insights">
+          <div class="between">
+            <div>
+              <h1>Аналитика</h1>
+              <p id="brainSub"></p>
+            </div>
+            <div class="seg" id="brainNav">
+              <button data-lens="summary" class="selected">Сводка</button
+              ><button data-lens="ledger">История</button><button data-lens="live">Графики</button>
+            </div>
+          </div>
+          <div class="scrollBody">
+            <section id="summary">
+              <div class="scoreRow" id="scores"></div>
+              <div class="insGrid">
+                <div class="tile" id="analysis">
+                  <h2>Прогноз уборки</h2>
+                  <div id="estimate"></div>
+                  <div id="spark"></div>
+                  <p id="forecast"></p>
+                </div>
+                <div class="tile" id="observations">
+                  <h2>Что изменилось</h2>
+                  <div id="advice"></div>
+                </div>
+                <div class="tile">
+                  <h2>Сравнение режимов</h2>
+                  <div id="modesCompare"></div>
+                </div>
+                <div class="tile">
+                  <h2>Когда менять расходники</h2>
+                  <div id="wear"></div>
+                </div>
+              </div>
+            </section>
+            <section id="ledger" hidden>
+              <div class="tile">
+                <div class="between">
+                  <h2>Уборки на этом Mac</h2>
+                  <button id="clearHistory">Очистить историю</button>
+                </div>
+                <p>
+                  Нажмите «Повтор», чтобы посмотреть маршрут. Оранжевые отметки показывают возможные задержки.
+                </p>
+                <div id="runs"></div>
+              </div>
+            </section>
+            <section id="live" hidden>
+              <div class="between">
+                <h2>Телеметрия</h2>
+                <p id="liveTime"></p>
+              </div>
+              <div id="charts" class="insGrid"></div>
+            </section>
+          </div>
+        </div>
+        <div id="engineering" class="page" hidden>
+          <div class="eng-head">
+            <div>
+              <h1>Инженерный Pro</h1>
+              <p id="measurement" aria-live="polite"></p>
+            </div>
+            <div class="tools">
+              <label class="repeat"><input id="autoScan" type="checkbox" />Авто · 15 с</label>
+              <button id="liveButton" title="Графики телеметрии"><i>activity</i>Графики</button
+              ><button id="report" title="Открыть отчёт в формате JSON"><i>file-down</i>Отчёт</button>
+              <button class="primary" id="read"><i>refresh-cw</i><span>Обновить</span></button>
+            </div>
+          </div>
+          <div class="eng-work">
+            <section class="sheet">
+              <nav class="tabs" aria-label="Инженерный режим">
+                <button data-view="props">Параметры <span></span></button>
+                <button data-view="actions">Команды <span></span></button>
+                <button data-view="events">Журнал <span></span></button>
+              </nav>
+              <div id="eng-filter">
+                <label
+                  ><i>search</i
+                  ><input
+                    id="eng-search"
+                    placeholder="Поиск по названию или адресу"
+                    type="search"
+                    autocomplete="off"
+                    aria-label="Поиск"
+                /></label>
+                <select id="eng-group" aria-label="Фильтр"></select>
+              </div>
+              <div id="eng-notice" hidden></div>
+              <div id="gridbox">
+                <table>
+                  <thead id="eng-columns"></thead>
+                  <tbody id="eng-lines"></tbody>
+                </table>
+                <div id="notfound" hidden></div>
+              </div>
+            </section>
+            <section id="inspector">
+              <div class="identity">
+                <div class="model">
+                  <img src="robot.svg" alt="" width="68" height="68" />
+                  <div>
+                    <h2>Xiaomi S40 Pro</h2>
+                    <p id="source"></p>
+                  </div>
+                </div>
+                <dl id="specs"></dl>
+              </div>
+              <div class="quality">
+                <div class="qh">
+                  <h3>Ответы устройства</h3>
+                  <span id="received"></span>
+                </div>
+                <div id="bars"></div>
+                <div class="qh"><span>Получено</span><strong id="valid"></strong></div>
+                <div class="qh"><span>Нет данных</span><strong id="missing"></strong></div>
+                <div class="qh"><span>Время опроса</span><strong id="delay"></strong></div>
+              </div>
+              <div class="readonly">
+                <i>lock</i>
+                <div>
+                  <h3>Только чтение</h3>
+                  <p id="hint">Опрос не запускает движение и не меняет настройки робота.</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <div class="vac">
+          <div>
+            <h2>Уборка</h2>
+            <div class="status"><span id="status"></span><span id="miniCharge"></span></div>
+            <button id="target" title="Изменить область уборки">
+              <span>Вся квартира</span><i>chevron-right</i>
+            </button>
+          </div>
+          <div class="vacButtons">
+            <button id="advanced" aria-label="Расширенное управление" title="Расширенное управление">
+              <i>sliders-horizontal</i></button
+            ><button id="locate" title="Найти пылесос по звуку" aria-label="Найти пылесос по звуку">
+              <i>audio-lines</i>
+            </button>
+          </div>
+        </div>
+        <section class="config">
+          <div id="profileInfo" hidden>
+            <h3>Возможности модели</h3>
+            <p></p>
+            <button id="seeProfile">Подробнее о профиле</button>
+          </div>
+          <h3>Режим уборки</h3>
+          <div id="mode" class="options"></div>
+          <div class="range">
+            <h3>Мощность</h3>
+            <span id="fanText"></span>
+          </div>
+          <div id="fan" class="options"></div>
+          <div class="range">
+            <h3>Подача воды</h3>
+            <span id="waterText"></span>
+          </div>
+          <div id="water" class="options"></div>
+          <div class="range">
+            <h3>Проходы</h3>
+            <div class="seg" id="times"></div>
+          </div>
+        </section>
+        <button id="station" hidden><i>house</i>Станция<i>chevron-right</i></button>
+        <div id="actions">
+          <button id="go" class="primary"></button>
+          <div class="pair">
+            <button id="stop"><i>square</i>Стоп</button><button id="home"><i>house</i>На базу</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <dialog id="confirmAction">
+      <div class="modalTitle"><h2 id="confirmName"></h2></div>
+      <p id="confirmBody"></p>
+      <div class="dialogButtons">
+        <button id="cancelAction">Отмена</button><button id="doAction" class="primary">Подтвердить</button>
+      </div>
+    </dialog>
+    <dialog id="advancedPanel" class="wide">
+      <div class="modalTitle">
+        <h2>Расширенное управление</h2>
+        <button class="dismiss" aria-label="Закрыть"><i>x</i></button>
+      </div>
+      <div class="seg" id="advancedTabs">
+        <button data-pane="tune" class="selected">Пылесос</button><button data-pane="jobs">Задания</button
+        ><button data-pane="scenes">Сценарии</button>
+      </div>
+      <section id="tune">
+        <div class="tuneGrid" id="settingsList"></div>
+        <p class="note">Настройки отправляются после нажатия «Применить». Доступность зависит от прошивки.</p>
+        <button class="primary" id="applySettings">Применить</button>
+      </section>
+      <section id="jobs" hidden>
+        <button id="pickZone"><i>square-dashed</i>Выделить зону на карте</button>
+        <p>Протяните прямоугольник по полу. Для уборки по координатам нужна актуальная карта Xiaomi Home.</p>
+        <button id="spot"><i>crosshair</i>Точечная уборка у робота</button>
+        <p>Уборка по месту нахождения пылесоса. Доступна в ожидании или на зарядке.</p>
+        <label>Комната, которую нужно пропустить<select id="skipRoom"></select></label
+        ><button id="skip">Пропустить при уборке</button>
+      </section>
+      <section id="scenes" hidden>
+        <p>
+          Сохраните текущие режим, мощность, подачу воды и число проходов. Выберите комнаты для этого
+          сценария.
+        </p>
+        <div id="recipe"></div>
+        <input
+          id="sceneName"
+          maxlength="42"
+          placeholder="Например, кухня после ужина"
+          aria-label="Название сценария"
+        />
+        <div id="sceneRooms"></div>
+        <button id="saveScene" class="primary">Сохранить на Mac</button>
+        <div id="scenarios"></div>
+      </section>
+      <p id="settingsResult" role="status"></p>
+    </dialog>
+    <dialog id="macPanel" class="wide">
+      <div class="modalTitle">
+        <h2>BlankClean на Mac</h2>
+        <button class="dismiss" aria-label="Закрыть"><i>x</i></button>
+      </div>
+      <p>Меню с круглым значком работает, пока приложение открыто. Окно можно свернуть.</p>
+      <div class="dialogButtons">
+        <button id="widget"><i>panels-top-left</i>Мини-виджет</button
+        ><button id="voice"><i>mic</i>Голосовая команда</button>
+      </div>
+      <p class="note" id="voiceInfo">
+        Скажите «Начать уборку», «Пауза», «На базу» или «Карта». Распознавание на Mac длится до пяти секунд.
+      </p>
+      <label class="switch"
+        ><span>Уведомления о завершении и ошибках</span><input id="alerts" type="checkbox"
+      /></label>
+      <label class="switch"
+        ><span>Хранить маршруты на этом Mac</span><input id="recordMaps" type="checkbox"
+      /></label>
+      <p class="note">При включении сохраняются карты последних 20 сеансов. Их можно удалить в истории.</p>
+      <label class="switch"><span>Уборка при уходе из дома</span><input id="away" type="checkbox" /></label>
+      <details>
+        <summary>Как передать сигнал с iPhone</summary>
+        <p>
+          В «Командах» на iPhone создайте личную автоматизацию «Уход» для домашнего адреса. Сохраните текст
+          AWAY в iCloud Drive → Shortcuts → BlankClean.txt с заменой файла. Включите немедленный запуск в
+          автоматизации.
+        </p>
+        <p>
+          При новом сигнале Mac должен быть включён, пылесос подключён и находиться на базе. Приложение
+          запустит уборку всей квартиры с текущими настройками. Любой, кто может записать этот файл, сможет
+          подать сигнал. Устаревшие сигналы не выполняются.
+        </p>
+      </details>
+      <p id="macMsg" role="status"></p>
+    </dialog>
+    <dialog id="partsDialog" aria-label="Устройство S40 Pro">
+      <div class="modalTitle">
+        <h2>Устройство S40 Pro</h2>
+        <button id="closeParts" aria-label="Закрыть" title="Закрыть"><i>x</i></button>
+      </div>
+      <div class="explorer">
+        <div class="partImage">
+          <img src="vacuum.svg" alt="Схема робота-пылесоса" draggable="false" />
+          <button data-hardware="0" aria-label="Лазерный дальномер">1</button>
+          <button data-hardware="1" aria-label="Салфетки">2</button>
+          <button data-hardware="2" aria-label="Боковая щётка">3</button>
+        </div>
+      </div>
+      <div id="hotSelect" class="seg">
+        <button data-hardware="0">Лидар</button><button data-hardware="1">Салфетки</button
+        ><button data-hardware="2">Щётка</button><button data-hardware="3">ИК-датчик</button>
+      </div>
+      <div id="explanation" aria-live="polite"></div>
+    </dialog>
+    <dialog id="stationPanel">
+      <div class="modalTitle">
+        <h2>Станция</h2>
+        <button class="dismiss" aria-label="Закрыть"><i>x</i></button>
+      </div>
+      <p id="dockNote"></p>
+      <div id="dockControls"></div>
+      <p class="note">
+        Каждое действие требует подтверждения. Набор команд зависит от прошивки и комплектации базы.
+      </p>
+    </dialog>
+    <dialog id="fleetPanel">
+      <div class="modalTitle">
+        <h2>Мои роботы</h2>
+        <button class="dismiss" aria-label="Закрыть"><i>x</i></button>
+      </div>
+      <div id="fleetTabs" class="seg">
+        <button id="ownedTab">Мои устройства</button><button id="catalogTab"></button>
+      </div>
+      <section id="owned">
+        <div id="botList"></div>
+        <button id="addBot" class="primary"><i>plus</i>Добавить робота</button>
+        <p class="note">Команды получает только выбранный робот. Остальные подключения остаются активными.</p>
+      </section>
+      <section id="directory" hidden>
+        <input
+          type="search"
+          id="modelSearch"
+          placeholder="Например, X20+, Dreame или ov71gl"
+          aria-label="Найти профиль"
+        />
+        <div class="directoryGrid">
+          <div id="modelList"></div>
+          <div id="modelCard">
+            <div id="preview" class="viewer"></div>
+            <h3 id="modelName"></h3>
+            <p id="modelId"></p>
+            <div id="features"></div>
+            <p class="note">Условная 3D-модель. Функции профиля требуют проверки на устройстве.</p>
+            <button id="tryModel" class="primary">Открыть в демо</button>
+          </div>
+        </div>
+      </section>
+      <p id="fleetMsg" role="status"></p>
+    </dialog>
+    <dialog id="mapOptions" aria-label="План на Mac">
+      <div class="modalTitle">
+        <h2>План на Mac</h2>
+        <button class="dismiss" aria-label="Закрыть"><i>x</i></button>
+      </div>
+      <p id="planStatus" role="status"></p>
+      <button id="savePlan" class="primary" hidden>Сохранить текущую карту</button>
+      <button id="pickPlan" class="primary">Выбрать изображение…</button>
+      <input type="file" id="planFile" hidden accept="image/png,image/jpeg,image/webp" />
+      <p class="note" id="planNote"></p>
+      <button id="planCloud" hidden></button>
+      <button id="removePlan" hidden>Удалить копию с Mac</button>
+      <button id="mapReport" hidden>Данные карты по Wi-Fi</button>
+      <div id="planError" role="alert"></div>
+    </dialog>
+    <dialog id="mapDiagnostics">
+      <div class="modalTitle">
+        <h2>Данные карты по Wi-Fi</h2>
+        <button class="dismiss" aria-label="Закрыть"><i>x</i></button>
+      </div>
+      <p>Локальный опрос S40 Pro. Содержимое файлов, координаты и названия комнат здесь не показываются.</p>
+      <div id="mapFields" role="status"></div>
+    </dialog>
+    <dialog id="modal">
+      <div class="modalTitle">
+        <h2 id="modalTitle">Добавить робота</h2>
+        <button id="close" title="Закрыть"><i>x</i></button>
+      </div>
+      <div id="paired" hidden>
+        <div class="lanStatus">
+          <div class="radioIcon"><i>wifi</i></div>
+          <div>
+            <h3 id="connectionState"></h3>
+            <p id="pairedInfo"></p>
+          </div>
+          <button id="refresh" title="Проверить связь" aria-label="Проверить связь"><i>refresh-cw</i></button>
+        </div>
+        <div id="preferences">
+          <label
+            ><span>Автовход при запуске</span><input type="checkbox" id="autoLogin" role="switch"
+          /></label>
+          <p id="loginInfo"></p>
+          <label id="mapSwitch"
+            ><span>Карта из Xiaomi Home</span><input type="checkbox" id="mapAccess" role="switch"
+          /></label>
+          <p id="cloudInfo"></p>
+        </div>
+        <button id="addAnother" class="primary"><i>plus</i>Добавить ещё робота</button>
+        <button id="disconnect">Отключить и вернуться в демо</button>
+      </div>
+      <div id="pairing">
+        <div id="tabs" class="seg">
+          <button data-tab="nearby"><i>radar</i>Рядом</button>
+          <button data-tab="local"><i>key-round</i>IP и токен</button>
+          <button data-tab="qr"><i>qr-code</i>Xiaomi Home</button>
+        </div>
+        <section id="nearby">
+          <div class="lanStatus" aria-live="polite">
+            <div class="radioIcon"><i>radar</i></div>
+            <div>
+              <h3 id="searchTitle">Ищу устройства</h3>
+              <p id="searchHint">В домашней сети по Wi-Fi и Ethernet</p>
+            </div>
+            <button type="button" id="rescan" aria-label="Повторить поиск" title="Повторить поиск">
+              <i>refresh-cw</i>
+            </button>
+          </div>
+          <div id="nearbyList"></div>
+          <p id="localNote" class="note">
+            Для нового устройства один раз понадобится токен miIO. Его можно сохранить в Связке ключей Mac.
+          </p>
+          <button type="button" id="manual"><i>keyboard</i>Ввести адрес вручную</button>
+        </section>
+        <div id="qr" hidden>
+          <p>
+            Выберите регион из Xiaomi Home. Сканируйте код обычной камерой телефона и подтвердите вход на
+            странице Xiaomi. Mac и робот должны быть в одной сети.
+          </p>
+          <label
+            >Регион Xiaomi Home<select id="region">
+              <option value="ru">Россия</option>
+              <option value="de">Европа</option>
+              <option value="sg">Сингапур</option>
+              <option value="us">США</option>
+              <option value="i2">Индия</option>
+              <option value="tw">Тайвань</option>
+            </select></label
+          >
+          <div id="qrPic" hidden></div>
+          <div id="devices"></div>
+          <button class="primary" id="getQR">Получить QR-код</button>
+          <p class="note">
+            Вход по QR включает загрузку карты для совместимых моделей. Её можно выключить в настройках
+            подключения.
+          </p>
+        </div>
+        <form id="local" hidden>
+          <p id="tokenHelp">
+            Укажите локальный адрес и токен miIO. Управление и диагностика работают без входа в Xiaomi Home.
+          </p>
+          <label>IP-адрес<input id="ip" placeholder="192.168.1.40" required autocomplete="off" /></label
+          ><label
+            >Токен miIO<input
+              id="token"
+              type="password"
+              maxlength="32"
+              minlength="32"
+              placeholder="32 шестнадцатеричных символа"
+              autocomplete="off"
+              required
+          /></label>
+          <button class="primary" id="link">Проверить и подключить</button>
+          <button type="button" id="recall"><i>key-round</i>Из Связки ключей</button>
+        </form>
+        <label id="saveline"
+          ><input type="checkbox" id="save" checked />Сохранить подключение в Связке ключей и входить
+          автоматически</label
+        >
+      </div>
+      <button id="forget">Удалить сохранённое подключение</button>
+      <div id="response" role="status"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <title>BlankClean · LDS vacuum</title>
+  <defs>
+    <linearGradient id="shell">
+      <stop stop-color="#98a1ac"/><stop offset=".045" stop-color="#e1e6ea"/><stop offset=".16" stop-color="#fcfcfd"/>
+      <stop offset=".43" stop-color="#f2f4f6"/><stop offset=".72" stop-color="#d4d8de"/><stop offset=".89" stop-color="#a8aeb6"/>
+      <stop offset=".96" stop-color="#ccd0d5"/><stop offset="1" stop-color="#858d98"/>
+    </linearGradient>
+    <linearGradient id="cover" x2=".95" y2=".5"><stop stop-color="#fff"/><stop offset=".6" stop-color="#f7f8fa"/><stop offset="1" stop-color="#e7eaee"/></linearGradient>
+    <linearGradient id="glass" x2=".7" y2=".9"><stop stop-color="#434852"/><stop offset=".48" stop-color="#131a25"/><stop offset=".49" stop-color="#28313c"/><stop offset="1" stop-color="#090e16"/></linearGradient>
+    <linearGradient id="lidar"><stop stop-color="#a82414"/><stop offset=".4" stop-color="#fb663d"/><stop offset=".6" stop-color="#dc411e"/><stop offset="1" stop-color="#68150e"/></linearGradient>
+    <radialGradient id="metal"><stop stop-color="white"/><stop offset=".88" stop-color="#eef0f3"/><stop offset="1" stop-color="#ccd2d8"/></radialGradient>
+    <pattern id="pad" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#6a737e"/><circle cx="2" cy="2" r="1.6" fill="#a5aeb7"/></pattern>
+    <filter id="shadow" x="-60%" y="-70%" width="220%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+  <g stroke="#373f4b" stroke-width="8" stroke-linecap="round">
+    <path d="M732 624l155 7m-155-7 90 76m-90-76-63 81"/>
+    <path d="M732 624l152 2m-152-2 86 79m-86-79-59 83" stroke-width="3"/>
+  </g>
+  <ellipse cx="500" cy="618" rx="310" ry="101" fill="#151c27"/>
+  <g fill="url(#pad)" stroke="#858d94" stroke-width="4">
+    <ellipse cx="315" cy="646" rx="144" ry="60"/><ellipse cx="584" cy="681" rx="151" ry="60"/>
+  </g>
+  <path id="body" d="M160 430v131a340 153 0 0 0 680 0V430Z" fill="url(#shell)" stroke="#acb3bc" stroke-width="2"/>
+  <path d="M160 487a340 153 0 0 0 680 0" fill="none" stroke="#828b95" stroke-width="2"/>
+  <path d="M168 425v141q1 23 25 57M798 499v135" fill="none" stroke="#737e8b" stroke-width="3"/>
+  <path d="M287 601q92 35 197 38v56q-111-2-197-39Z" fill="url(#glass)" stroke="#7e8795" stroke-width="3"/>
+  <ellipse cx="398" cy="662" rx="24" ry="21" fill="#111722"/><ellipse cx="398" cy="662" rx="13" ry="13" fill="#252f40"/><circle cx="402" cy="658" r="4" fill="#455571"/>
+  <path d="M706 614q27-10 45-22v49q-18 12-45 22Z" fill="url(#glass)"/>
+  <g stroke="#68727e" stroke-width="4" stroke-linecap="round"><path d="M618 650l51-11m-51 20 51-11m-51 20 51-11m-51 20 51-11"/></g>
+  <ellipse cx="500" cy="431" rx="340" ry="153" fill="url(#metal)" stroke="#c6cbd1" stroke-width="3"/>
+  <ellipse cx="500" cy="430" rx="317" ry="139" fill="url(#cover)" stroke="#c1c6cc" stroke-width="2"/>
+  <path d="M280 330L797 477" stroke="#c5cbd2" stroke-width="2"/>
+  <path d="M281 333L796 480" stroke="white" stroke-width="3"/>
+  <g transform="translate(572 388)">
+    <ellipse cy="9" rx="91" ry="42" filter="url(#shadow)" fill="#78818f" opacity=".55"/>
+    <ellipse rx="87" ry="39" fill="url(#shell)"/><ellipse rx="81" ry="36" fill="#8d939c"/>
+    <path d="M-70 -36v35a70 31 0 0 0 140 0v-35" fill="url(#lidar)"/>
+    <path d="M-24 0v30l10 1V2M49-7v30l9-5v-29" fill="url(#shell)"/>
+    <path d="M-76-40v15a76 34 0 0 0 152 0v-15" fill="url(#shell)"/>
+    <ellipse cy="-40" rx="76" ry="34" fill="url(#metal)" stroke="white" stroke-width="2"/>
+  </g>
+  <g transform="translate(401 497) rotate(12) scale(1 .57)">
+    <rect x="-53" y="-25" width="106" height="50" rx="25" fill="#c0c6ce"/>
+    <g fill="#f3f5f8"><circle cx="-25" r="21"/><circle cx="25" r="21"/></g>
+    <g stroke="#586475" stroke-width="3" fill="none" stroke-linecap="round"><path d="M-30-8a10 10 0 1 0 10 0m-5-4v11m40 0 10-10 10 10m-3 0v9H18v-9"/></g>
+    <rect x="-18" y="34" width="36" height="4" rx="2" fill="#448dfa"/>
+  </g>
+</svg>

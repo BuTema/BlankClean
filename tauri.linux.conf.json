@@ -1,0 +1,41 @@
+{
+  "app": {
+    "windows": [
+      {
+        "title": "BlankClean 1.0.0",
+        "width": 1200,
+        "height": 785,
+        "minWidth": 935,
+        "minHeight": 640,
+        "center": true,
+        "backgroundColor": "#eef1f5"
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "appimage",
+      "deb",
+      "rpm"
+    ],
+    "icon": [
+      "icons/icon.png"
+    ],
+    "resources": {
+      "build/dist/CloudBridge/": "CloudBridge/",
+      "licenses/": "licenses/"
+    },
+    "shortDescription": "Local desktop client for robot vacuums",
+    "publisher": "tbhworld",
+    "linux": {
+      "deb": {
+        "depends": [
+          "libwebkit2gtk-4.1-0",
+          "libgtk-3-0",
+          "libdbus-1-3"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="a" x1="0" x2=".95" y1="0" y2="1"><stop stop-color="#fff"/><stop offset=".52" stop-color="#e7e9ef"/><stop offset="1" stop-color="#a8adba"/></linearGradient>
+<linearGradient id="b" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d7dce5"/></linearGradient>
+<filter id="sh"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<g transform="rotate(32 60 60)">
+<g stroke="#bfc6d1" stroke-width="4" stroke-linecap="round"><path d="M92 30l15 -19M92 30l20 3M92 30l-3 -21"/></g>
+<circle cx="60" cy="63" r="52" fill="#06090c" filter="url(#sh)"/>
+<circle cx="60" cy="61" r="51" fill="#9499a3"/><circle cx="60" cy="59" r="50" fill="url(#a)"/>
+<circle cx="60" cy="59" r="47" fill="url(#b)" stroke="#b7bcc6" stroke-width=".7"/>
+<path d="M12 72h96M14 75h92" stroke="#aab1b9" stroke-width=".7"/>
+<rect x="49" y="21" width="22" height="8" rx="4" fill="none" stroke="#8e949e" stroke-width=".65"/>
+<path d="M54 23v3m-2 -2a2.5 2.5 0 1 0 4 0M63 25l2 -2l2 2v2h-4z" fill="none" stroke="#818d96" stroke-width=".8"/>
+<circle cx="61" cy="54" r="17" fill="#5a6170" filter="url(#sh)" opacity=".6"/><circle cx="60" cy="51" r="16" fill="#c6cbd2" stroke="#979ca8"/><circle cx="60" cy="49" r="15" fill="url(#a)" stroke="white" stroke-width=".8"/>
+<rect x="55" y="86" width="10" height="10" rx="3.3" fill="#9ea5ae"/><path d="M57 93v-5h3q1 0 1 2v3m-2 -3v3m4 -5v5" fill="none" stroke="#fff" stroke-width=".8"/>
+</g></svg>

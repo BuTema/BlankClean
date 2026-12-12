@@ -1,0 +1,954 @@
+const $ = (s) => document.querySelector(s),
+  $$ = (s) => [...document.querySelectorAll(s)]
+const icon = (n) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + glyphs[n] + '</svg>'
+$$('i').forEach((e) => (e.outerHTML = icon(e.textContent)))
+let awaiting = false,
+  current = 'overview',
+  demo = true,
+  online = true,
+  selected = [],
+  some = false,
+  armed = false,
+  busy = false
+const initial = () => ({
+  status: 5,
+  fan: 2,
+  water: 2,
+  mode: 3,
+  times: 1,
+  battery: 82,
+  route: 2,
+  avoid: 0,
+  carpet: 0,
+  boost: true,
+  deep: false,
+  first: false,
+  brushSwing: true,
+  padSwing: true,
+  volume: 55,
+  brushHours: 264,
+  sideHours: 148,
+  filterHours: 93,
+  mopHours: 164,
+  job: 1,
+  time: 1092,
+  area: 1640,
+  brush: 88,
+  side: 74,
+  filter: 62,
+  mop: 91,
+  rooms: rooms.map(([id, name]) => ({ id, name })),
+})
+let data = initial()
+const states = [
+  'Неизвестный режим',
+  'Ожидание',
+  'Заряжается',
+  'Подзарядка',
+  'Уборка',
+  'На паузе',
+  'Едет на базу',
+  'Промывка',
+  'Ручное управление',
+  'На базе',
+  'Строит карту',
+  'Обновление',
+  'Работа станции',
+  'На подзарядке',
+  'Работа станции',
+  'Ошибка',
+  'Сухая и влажная',
+  'Влажная уборка',
+  'Пауза карты',
+  'Едет на зарядку',
+  'Промывка',
+  'Едет на базу',
+  'Станция помогает уборке',
+  'Станция завершила работу',
+  'Едет на базу',
+]
+const levels = {
+  fan: ['', 'Тихо', 'Стандарт', 'Сильно', 'Турбо'],
+  water: ['Выкл.', 'Низкая', 'Средняя', 'Высокая'],
+}
+const modes = [
+  ['wind', 'Сухая'],
+  ['droplet', 'Влажная'],
+  ['layers-2', 'Сухая + влажная'],
+  ['waves', 'По очереди'],
+]
+function settings() {
+  $('#mode').innerHTML = modes
+    .map(([g, name], i) => '<button data-value="' + (i + 1) + '">' + icon(g) + name + '</button>')
+    .join('')
+  $('#times').innerHTML = [1, 2, 3].map((i) => '<button data-value="' + i + '">' + i + '×</button>').join('')
+  for (const k in levels)
+    $('#' + k).innerHTML = levels[k]
+      .map((n, i) =>
+        n
+          ? '<button title="' +
+            n +
+            '" aria-label="' +
+            n +
+            '" data-value="' +
+            i +
+            '">' +
+            (k === 'fan'
+              ? '<span>' +
+                [0, 1, 2, 3]
+                  .map(
+                    (j) => '<b style="height:' + (7 + j * 3) + 'px;opacity:' + (j < i ? 1 : 0.24) + '"></b>',
+                  )
+                  .join('') +
+                '</span>'
+              : i
+                ? icon('droplet').repeat(i)
+                : icon('droplet-off')) +
+            '</button>'
+          : '',
+      )
+      .join('')
+}
+let zoom = 1,
+  tilted = true,
+  dx = 0,
+  dy = 0,
+  mapSrc = ''
+function transform() {
+  $('#plane').style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + zoom + ')'
+  $('#scale').textContent = Math.round(zoom * 100) + '%'
+  atlas.sync()
+}
+function mapView() {
+  const plane = $('#plane')
+  if (demo) {
+    plane.innerHTML = plan(selected, some)
+    paintRobot()
+  } else if (mapSrc) {
+    const img = new Image()
+    img.src = mapSrc
+    img.alt = offline.active ? 'План с Mac' : 'Карта из Xiaomi Home'
+    plane.replaceChildren(img)
+  } else plane.replaceChildren()
+  $('#empty').hidden = !!(demo || mapSrc)
+  $('.mapbar').hidden = !$('#empty').hidden
+  $('#title').textContent = demo ? 'Моя квартира' : 'Карта уборки'
+  $('#subtitle').textContent = some
+    ? selected.length
+      ? 'Выбрано комнат · ' + selected.length
+      : 'Выберите комнаты'
+    : demo
+      ? '67,6 м²  ·  5 комнат  ·  Демо-карта'
+      : data.rooms?.length
+        ? 'Комнат · ' + data.rooms.length
+        : ''
+  offline.paint()
+  $$('#scope button').forEach((e) => e.classList.toggle('selected', (e.dataset.scope === 'some') === some))
+  $('#roomlist').hidden = demo || !some
+  $('#map').classList.toggle('picking', !demo && some)
+  $('#map').classList.toggle('nomap', !demo && !mapSrc)
+  $('#roomlist').replaceChildren()
+  if (!demo && some)
+    for (let { id, name } of data.rooms || []) {
+      const e = document.createElement('button')
+      e.textContent = name
+      e.dataset.room = id
+      e.classList.toggle('selected', selected.includes(id))
+      $('#roomlist').append(e)
+    }
+  transform()
+}
+const running = () => [4, 16, 17].includes(data.status)
+function update() {
+  $('main').classList.toggle('diagnostic', current === 'engineering')
+  document.body.dataset.screen = current
+  const s = data.status,
+    paused = s === 5,
+    can = online && !busy && !armed && !awaiting && !authBusy
+  $('#status').textContent = online ? states[s] || 'Состояние ' + s : 'Нет связи'
+  studio.update(data, online, running(), some, selected)
+  for (let k of ['mode', 'fan', 'water', 'times']) {
+    $$('#' + k + ' button').forEach((e) => {
+      e.classList.toggle('selected', +e.dataset.value === data[k])
+      e.setAttribute('aria-pressed', String(+e.dataset.value === data[k]))
+      e.disabled = !can || (k === 'water' && data.mode === 1) || (k === 'fan' && data.mode === 2)
+    })
+    if (levels[k]) $('#' + k + 'Text').textContent = levels[k][data[k]] || '—'
+  }
+  $('#go').innerHTML =
+    icon(running() ? 'pause' : 'play') +
+    (running() ? 'Пауза' : paused && !some ? 'Продолжить' : 'Начать уборку')
+  $('#go').disabled = !can || (!running() && ((some && !selected.length) || ![1, 2, 3, 5, 9].includes(s)))
+  $('#stop').disabled = !can || [1, 2, 9, 11].includes(s)
+  $('#home').disabled = !can || [2, 6, 9, 11].includes(s)
+  $('#locate').disabled = !can
+  $('#advanced').disabled = !can
+  $('main').classList.toggle('analysisPage', current === 'insights')
+  $('aside').inert = current === 'map' && (atlas.showingHistory || atlas.editing)
+  $('#badge').textContent = demo ? 'Демо' : online ? 'Wi-Fi' : 'Нет связи'
+  $('#badge').classList.toggle('live', online && !demo)
+  $('#connect span').textContent = demo ? 'Подключить' : 'Подключение'
+  $$('#nav button').forEach((e) => {
+    e.classList.toggle('selected', e.dataset.page === current)
+    e.setAttribute('aria-pressed', String(e.dataset.page === current))
+  })
+  $$('.page').forEach((e) => (e.hidden = e.id !== current))
+  $('#arm').textContent = armed ? 'Выйти из режима' : 'Включить пульт'
+  $('#arm').disabled = busy || awaiting || !online || (!armed && !demo && ![1, 8].includes(s))
+  $$('.pad button').forEach((e) => (e.disabled = !armed || (busy && e.dataset.dir !== 'stop')))
+  $('#direction').textContent = armed
+    ? 'Пульт активен'
+    : demo
+      ? 'Демонстрация'
+      : s === 8
+        ? 'Пульт включён на роботе'
+        : s !== 1
+          ? 'Нужен режим ожидания'
+          : 'Пульт выключен'
+  $('#items').innerHTML = [
+    ['brush', 'brush-cleaning', 'Основная щётка'],
+    ['side', 'fan', 'Боковая щётка'],
+    ['filter', 'wind', 'Фильтр'],
+    ['mop', 'droplets', 'Салфетки'],
+  ]
+    .map(([k, g, n]) => {
+      const v = data[k],
+        pct = v == null ? 0 : Math.min(100, Math.max(0, Number(v) || 0))
+      return (
+        '<div class="part"><div class="ring" style="--pct:' +
+        pct +
+        '%">' +
+        icon(g) +
+        '</div><div><h3>' +
+        n +
+        '</h3><strong>' +
+        (v == null ? '—' : pct + '<small>%</small>') +
+        '</strong></div></div>'
+      )
+    })
+    .join('')
+  $('#device').textContent = demo
+    ? 'Демонстрационные данные. Подключите пылесос, чтобы увидеть его показания.'
+    : profile().name +
+      ' · ' +
+      data.ip +
+      ' · Прошивка ' +
+      (data.fw || '—') +
+      (data.faults?.length ? ' · Коды ошибок ' + data.faults.join(', ') : '')
+  fleet.paint()
+  lanUI.paint()
+  window.brain?.update()
+  window.macUI?.update()
+}
+
+const invoke = (name, args = {}) =>
+  window.__TAURI__?.core?.invoke(name, args) ?? Promise.reject('Откройте приложение BlankClean на Mac.')
+const command = (op, value = 0, rooms = []) =>
+  invoke('device', { op, value, rooms, ...(data.unit ? { unit: data.unit } : {}) })
+let toastTimer,
+  authTimer,
+  loadTimer,
+  version = 0,
+  authVersion = 0,
+  authBusy = false,
+  polling = false,
+  mapBusy = false,
+  driveStop = false,
+  tab = 'nearby'
+function toast(msg, timeout = 3500) {
+  clearTimeout(toastTimer)
+  $('#toast').textContent = String(msg)
+  $('#toast').hidden = false
+  toastTimer = setTimeout(() => ($('#toast').hidden = true), timeout)
+}
+function response(text) {
+  $('#response').textContent = String(text || '')
+}
+function resetView() {
+  dx = dy = 0
+  zoom = 1
+  atlas.center()
+  transform()
+}
+function setZoom(z) {
+  zoom = Math.min(3, Math.max(0.65, z))
+  if (zoom <= 1) {
+    dx = dy = 0
+  }
+  transform()
+}
+$('#center').onclick = resetView
+$('#tilt').onclick = () => atlas.toggle()
+$$('[data-zoom]').forEach(
+  (b) =>
+    (b.onclick = () =>
+      b.dataset.zoom === 'reset' ? resetView() : setZoom(zoom + (b.dataset.zoom === 'out' ? -0.2 : 0.2))),
+)
+const vp = $('#viewport')
+vp.addEventListener(
+  'wheel',
+  (e) => {
+    e.preventDefault()
+    setZoom(zoom - e.deltaY * 0.003)
+  },
+  { passive: false },
+)
+let drag = null,
+  moved = false
+vp.onpointerdown = (e) => {
+  moved = false
+  if (zoom <= 1) return
+  drag = [e.clientX, e.clientY, dx, dy]
+  $('#plane').style.transition = 'none'
+}
+vp.onpointermove = (e) => {
+  if (!drag) return
+  const x = e.clientX - drag[0],
+    y = e.clientY - drag[1]
+  if (Math.hypot(x, y) > 4 && !moved) {
+    moved = true
+    vp.setPointerCapture(e.pointerId)
+  }
+  if (!moved) return
+  const maxX = (vp.clientWidth * (zoom - 0.7)) / 2,
+    maxY = (vp.clientHeight * (zoom - 0.7)) / 2
+  dx = Math.min(maxX, Math.max(-maxX, drag[2] + x))
+  dy = Math.min(maxY, Math.max(-maxY, drag[3] + y))
+  transform()
+}
+vp.onpointerup = vp.onpointercancel = () => {
+  drag = null
+  $('#plane').style.transition = ''
+}
+$('#map').onclick = (e) => {
+  if (atlas.showingHistory || atlas.editing) return
+  const b = e.target.closest('[data-room]')
+  if (!b || !supports('rooms') || (moved && vp.contains(b))) return
+  const id = +b.dataset.room
+  some = true
+  selected = selected.includes(id) ? selected.filter((v) => v !== id) : [...selected, id]
+  mapView()
+  update()
+}
+$$('[data-scope]').forEach(
+  (b) =>
+    (b.onclick = () => {
+      if (b.dataset.scope === 'some' && !data.rooms?.length) {
+        toast('Робот пока не передал список комнат. Сохраните карту в Xiaomi Home.')
+        return
+      }
+      some = b.dataset.scope === 'some'
+      if (!some) selected = []
+      mapView()
+      update()
+    }),
+)
+const panel = $('#modal')
+async function tabTo(name) {
+  if (name === 'map' && !profile().map) return toast('Для этой модели пока нет декодера карты.')
+  if (name === 'remote' && !supports('drive')) return
+  if (current === 'remote' && armed && name !== 'remote') {
+    await run('exit')
+    if (armed) return
+  }
+  if (name === 'engineering' && (busy || awaiting || authBusy)) {
+    toast('Дождитесь завершения команды.')
+    return
+  }
+  if (current === 'map' && name !== 'map') atlas.leave()
+  current = name
+  update()
+  engineering.show(name)
+  atlas.sync()
+}
+$$('[data-page]').forEach((b) => (b.onclick = () => tabTo(b.dataset.page)))
+
+// Simulation is separate from the transport. Only pair() switches to a real device.
+let demoBox = null,
+  demoPos = [151, 267],
+  angle = 0,
+  stage = 0,
+  demoTimer,
+  trail = walk,
+  demoOrder = [10]
+function paintRobot() {
+  if (!demo) return
+  $('#bot')?.setAttribute('transform', 'translate(' + demoPos.join(' ') + ') rotate(' + angle + ')')
+  $('#trace')?.setAttribute('d', trail)
+  atlas.moved()
+}
+function moveDemo() {
+  const id = demoOrder[0]
+  if (!id) return
+  const [x, y, w, h] =
+    demoBox ||
+    {
+      10: [93, 126, 259, 160],
+      11: [444, 123, 224, 90],
+      12: [115, 354, 160, 79],
+      13: [352, 356, 112, 74],
+      14: [546, 307, 74, 89],
+    }[id]
+  const row = Math.floor(stage / 13),
+    col = stage % 13
+  demoPos = [x + ((row % 2 ? 12 - col : col) * w) / 12, y + ((row % 7) * h) / 6]
+  angle = row % 2 ? 225 : 45
+  trail += (stage ? 'L' : 'M') + demoPos.join(' ')
+  stage++
+  paintRobot()
+  if (stage === 91) {
+    stage = 0
+    demoOrder.shift()
+    if (!demoOrder.length) simulate('home')
+  }
+}
+function simulate(op, v = 0, list = []) {
+  if (['water', 'fan', 'mode', 'times'].includes(op)) {
+    data[op] = v
+    return
+  }
+  if (op === 'locate') {
+    toast('Демо · Сигнал поиска')
+    return
+  }
+  if (op === 'home') {
+    data.status = 6
+    clearTimeout(demoTimer)
+    demoTimer = setTimeout(() => {
+      if (!demo || data.status !== 6) return
+      data.status = 2
+      demoPos = [94, 257]
+      paintRobot()
+      update()
+    }, 2000)
+  }
+  if (op === 'start' || op === 'resume') {
+    if (op === 'start') {
+      demoBox = null
+      data.area = data.time = stage = 0
+      demoOrder = list.length ? [...list] : rooms.map((r) => r[0])
+      trail = ''
+    }
+    data.status = [4, 4, 17, 16, 16][data.mode] || 4
+  }
+  if (op === 'pause') data.status = 5
+  if (op === 'stop' || op === 'exit') data.status = 1
+  if (op === 'enter') data.status = 8
+  if (['left', 'right', 'forward'].includes(op)) {
+    if (op === 'left') angle -= 25
+    if (op === 'right') angle += 25
+    if (op === 'forward') {
+      const a = ((angle - 90) * Math.PI) / 180
+      demoPos = [
+        Math.min(390, Math.max(76, demoPos[0] + Math.cos(a) * 13)),
+        Math.min(305, Math.max(62, demoPos[1] + Math.sin(a) * 13)),
+      ]
+    }
+    paintRobot()
+  }
+}
+setInterval(() => {
+  if (!demo || !running()) return
+  data.time++
+  data.area += 2
+  moveDemo()
+  window.brain?.sample(data)
+  update()
+}, 1000)
+async function poll(manual = false) {
+  if (demo || authBusy || polling || busy || armed || engineering.reading) return
+  const epoch = version
+  polling = true
+  lanUI.paint()
+  try {
+    const fresh = await command('poll')
+    if (demo || epoch !== version || busy || armed || authBusy) return
+    const changed = JSON.stringify(fresh.rooms) !== JSON.stringify(data.rooms)
+    data = fresh
+    window.brain?.sample(fresh)
+    const back = !online || fresh.relocated
+    if (back) engineering.connection(true)
+    online = true
+    lanUI.resetRetry()
+    if (back) {
+      if (fresh.relocated && atlas.editing) atlas.leave()
+      const message = fresh.relocated
+        ? 'Робот найден по новому адресу. Связь восстановлена.'
+        : 'Связь восстановлена по Wi-Fi.'
+      if (panel.open) response(message)
+      else toast(message)
+      if (fresh.cloud) refreshMap()
+    }
+    if (fresh.saveFailed) toast('Адрес изменился. Не удалось обновить запись в Связке ключей.')
+    if (changed) {
+      selected = selected.filter((id) => data.rooms.some((r) => r.id === id))
+      if (!data.rooms.length) some = false
+      mapView()
+    }
+    if (manual && !back) response('Получены свежие данные.')
+    if (data.faults?.length && data.status === 15) toast('Ошибка · ' + data.faults.join(', '), 5000)
+    return true
+  } catch (err) {
+    if (epoch !== version || authBusy) return
+    if (manual) response(err)
+    else if (online) toast('Нет ответа. Восстанавливаю связь по Wi-Fi…')
+    if (online) engineering.connection(false)
+    online = false
+    lanUI.retry()
+  } finally {
+    polling = false
+    update()
+  }
+}
+setInterval(() => {
+  if (online && !engineering.reading) poll()
+  else if (!demo && !online) lanUI.ensureRetry()
+}, 8500)
+async function run(op, val = 0, ids = []) {
+  if ((current === 'engineering' || authBusy || atlas.showingHistory || atlas.editing) && op !== 'exit')
+    return
+  if (busy) {
+    if (op === 'exit') driveStop = true
+    return
+  }
+  if ((!online || awaiting) && op !== 'exit') return
+  busy = true
+  update()
+  let ok = false
+  try {
+    if (demo) simulate(op, val, ids)
+    else {
+      await command(op, val, ids)
+      engineering.ack(op, ids, true)
+    }
+    if (op === 'enter') {
+      armed = true
+      data.status = 8
+      if (current !== 'remote') driveStop = true
+    }
+    if (op === 'exit') {
+      armed = false
+      data.status = 1
+    }
+    if (!demo && dockNames[op]) toast('Команда станции принята')
+    if (!demo && op === 'locate') toast('Команда поиска принята')
+    if (!demo && ['mode', 'water', 'fan', 'times'].includes(op)) data[op] = val
+    if (!demo && ['start', 'stop', 'home', 'pause', 'resume'].includes(op)) {
+      awaiting = true
+      toast('Команда принята. Обновляю статус…', 1500)
+    }
+    ok = true
+  } catch (err) {
+    if (!demo) engineering.ack(op, ids, false)
+    toast(err, 6000)
+    if (['left', 'right', 'forward'].includes(op)) armed = false
+  } finally {
+    busy = false
+    update()
+    if (driveStop) {
+      driveStop = false
+      if (armed) await run('exit')
+    }
+    if (!demo && !armed) {
+      if (awaiting) {
+        await new Promise((resolve) => setTimeout(resolve, 700))
+        await poll()
+        awaiting = false
+        update()
+      } else if (!ok) poll()
+      else setTimeout(poll, 640)
+    }
+  }
+}
+for (const k of ['mode', 'fan', 'water', 'times']) {
+  $('#' + k).onclick = (e) => {
+    const b = e.target.closest('button')
+    if (b && !b.disabled) run(k, +b.dataset.value)
+  }
+}
+$('#go').onclick = () =>
+  run(running() ? 'pause' : data.status === 5 && !some ? 'resume' : 'start', 0, some ? selected : [])
+for (const op of ['stop', 'home', 'locate']) $('#' + op).onclick = () => run(op)
+$('#arm').onclick = () => run(armed ? 'exit' : 'enter')
+function move(dir) {
+  if (!armed || current !== 'remote' || panel.open) return
+  if (dir === 'stop') {
+    run('exit')
+    return
+  }
+  if (busy) return
+  const b = $('[data-dir="' + dir + '"]')
+  b.classList.add('held')
+  setTimeout(() => b.classList.remove('held'), 230)
+  run(dir)
+}
+$$('[data-dir]').forEach((b) => (b.onclick = () => move(b.dataset.dir)))
+document.addEventListener('keydown', (e) => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || panel.open || current !== 'remote' || !armed) return
+  const dir = {
+    KeyW: 'forward',
+    KeyA: 'left',
+    KeyD: 'right',
+    KeyS: 'stop',
+    Escape: 'stop',
+    ArrowUp: 'forward',
+    ArrowLeft: 'left',
+    ArrowRight: 'right',
+    ArrowDown: 'stop',
+  }[e.code]
+  if (dir) {
+    e.preventDefault()
+    move(dir)
+  }
+})
+window.addEventListener('blur', () => {
+  if (armed || (busy && current === 'remote')) run('exit')
+})
+
+function mapMessage(msg) {
+  $('#empty p').textContent = msg
+  $('#loadMap').textContent = data.cloud ? 'Обновить карту' : 'Настроить подключение'
+  $('#loadMap').disabled = mapBusy
+}
+async function refreshMap(manual = false) {
+  if (demo || !profile().map || !data.cloud || mapBusy) return
+  mapBusy = true
+  const epoch = version
+  clearTimeout(loadTimer)
+  mapMessage('Загружаю карту из Xiaomi Home…')
+  let msg = ''
+  try {
+    const { png, scene } = await invoke('fetch_map', { unit: data.unit })
+    if (demo || version !== epoch) return
+    mapSrc = 'data:image/png;base64,' + png
+    offline.live(scene)
+    atlas.load(scene)
+    window.brain?.track(scene)
+    mapView()
+  } catch (err) {
+    if (version !== epoch) return
+    msg = String(err)
+    if (mapSrc) {
+      if (!offline.active) $('#subtitle').textContent = 'Последняя карта · обновление не удалось'
+      if (manual || msg.includes('истёк')) toast(msg)
+    }
+  } finally {
+    if (version === epoch) {
+      mapBusy = false
+      mapMessage(msg)
+      loadTimer = setTimeout(() => refreshMap(), running() && mapSrc ? 18000 : 65000)
+    }
+  }
+}
+$('#loadMap').onclick = () => {
+  if (data.cloud) return refreshMap(true)
+  openPanel(!data.hasCloud)
+  if (panel.open && !data.hasCloud) changeTab('qr')
+}
+function cancelQR() {
+  authVersion++
+  clearTimeout(authTimer)
+  $('#qrPic').hidden = true
+  $('#qrPic').replaceChildren()
+  $('#devices').replaceChildren()
+  $('#getQR').disabled = false
+  $('#getQR').textContent = 'Получить QR-код'
+  invoke('cancel').catch(() => {})
+}
+function changeTab(next) {
+  if (authBusy) return
+  cancelQR()
+  response('')
+  tab = next
+  for (let b of $$('[data-tab]')) b.classList.toggle('selected', b.dataset.tab === tab)
+  lanUI.resetChoice()
+  $('#nearby').hidden = tab !== 'nearby'
+  $('#local').hidden = tab !== 'local'
+  $('#qr').hidden = tab !== 'qr'
+  if (tab === 'nearby' && panel.open && !$('#pairing').hidden) lanUI.search()
+}
+function openPanel(add = false) {
+  if (authBusy) {
+    toast('Проверяю подключение…')
+    return
+  }
+  if (busy || armed || awaiting) {
+    toast('Завершите управление перед подключением.')
+    return
+  }
+  const pairing = demo || add
+  $('#modalTitle').textContent = pairing ? 'Добавить робота' : profile().name
+  $('#pairing').hidden = !pairing
+  $('#paired').hidden = pairing
+  $('#forget').hidden = pairing || !savedLogin
+  $('#recall').hidden = add
+  $('#autoLogin').checked = savedLogin && autoEnabled()
+  $('#autoLogin').disabled = !savedLogin
+  panel.showModal()
+  changeTab('nearby')
+  lanUI.paint()
+}
+$('#connect').onclick = () => openPanel()
+panel.oncancel = (e) => {
+  if (authBusy) e.preventDefault()
+}
+panel.onclose = () => {
+  cancelQR()
+  lanUI.resetChoice()
+  response('')
+}
+$('#close').onclick = () => {
+  if (!authBusy) panel.close()
+}
+$$('[data-tab]').forEach((b) => (b.onclick = () => changeTab(b.dataset.tab)))
+$('#region').onchange = () => changeTab('qr')
+async function readQR(epoch) {
+  if (epoch !== authVersion || !panel.open) return
+  try {
+    const info = await invoke('qr_read')
+    if (epoch !== authVersion) return
+    if (info?.qr) {
+      let img = new Image()
+      img.src = 'data:image/png;base64,' + info.qr
+      img.alt = 'QR-код Xiaomi Home'
+      $('#qrPic').replaceChildren(img)
+      $('#qrPic').hidden = false
+      response('Ожидаю подтверждения на телефоне…')
+      $('#getQR').textContent = 'Запросить новый код'
+      $('#getQR').disabled = false
+    }
+    if (info?.devices) {
+      $('#qrPic').hidden = true
+      response('Выберите робот. Если IP изменился, исправьте его перед подключением.')
+      info.devices.forEach((d, i) => {
+        const label = document.createElement('label'),
+          ip = document.createElement('input'),
+          b = document.createElement('button')
+        label.textContent = (d.name || 'Робот') + (d.model ? ' · ' + d.model : '')
+        ip.value = d.ip
+        ip.placeholder = 'IP-адрес'
+        b.textContent = d.supported === false ? 'Нет профиля для этой модели' : 'Подключить'
+        if (d.supported === false) {
+          b.disabled = true
+          b.dataset.unsupported = '1'
+          ip.hidden = true
+        }
+        b.className = 'primary'
+        b.onclick = () => pair('qr', i, ip.value)
+        label.append(ip)
+        $('#devices').append(label, b)
+      })
+      return
+    }
+    authTimer = setTimeout(() => readQR(epoch), 650)
+  } catch (err) {
+    if (epoch === authVersion) {
+      cancelQR()
+      response(err)
+    }
+  }
+}
+$('#getQR').onclick = async () => {
+  cancelQR()
+  const epoch = authVersion
+  $('#getQR').disabled = true
+  response('Запрашиваю QR-код у Xiaomi…')
+  try {
+    await invoke('qr_begin', { region: $('#region').value })
+    readQR(epoch)
+  } catch (err) {
+    if (epoch === authVersion) {
+      response(err)
+      $('#getQR').disabled = false
+    }
+  }
+}
+function pausePanel(flag) {
+  authBusy = flag
+  $$('#modal button,#modal input,#modal select').forEach(
+    (e) => (e.disabled = flag || !!e.dataset.unsupported),
+  )
+  $('#autoLogin').disabled = flag || !savedLogin
+  lanUI.renderSearch()
+}
+let savedLogin = false,
+  restoreTimer,
+  retries = 0
+function autoEnabled() {
+  try {
+    if (!demo && fleet.bots.has(data.unit)) return fleet.bots.get(data.unit).auto
+    if (fleet.bots.size) return !!fleet.preferred()
+    return localStorage.getItem('bc.auto') !== 'off'
+  } catch {
+    return true
+  }
+}
+function setAuto(v) {
+  clearTimeout(restoreTimer)
+  try {
+    if (!demo) fleet.setAuto(v)
+    localStorage.setItem('bc.auto', (fleet.bots.size ? !!fleet.preferred() : v) ? 'on' : 'off')
+  } catch {}
+}
+$('#autoLogin').onchange = () => setAuto($('#autoLogin').checked)
+function retryLater() {
+  clearTimeout(restoreTimer)
+  restoreTimer = setTimeout(restore, Math.min(60000, 4000 * 2 ** Math.min(4, retries++)))
+}
+function restore() {
+  if (!demo || !autoEnabled() || !window.__TAURI__?.core) return
+  if (
+    document.querySelector('dialog[open]') ||
+    busy ||
+    armed ||
+    running() ||
+    authBusy ||
+    current === 'engineering'
+  )
+    return retryLater()
+  pair('saved', 0, '', true, fleet.preferred()?.slot)
+}
+async function pair(method, index = 0, ip = '', automatic = false, slot = null) {
+  if (authBusy) return
+  clearTimeout(restoreTimer)
+  pausePanel(true)
+  if (automatic) {
+    update()
+    $('#badge').textContent = 'Вход…'
+  }
+  response('Проверяю модель и читаю состояние…')
+  try {
+    const result = await invoke('pair', {
+      method,
+      index,
+      ip: ip.trim(),
+      token: method === 'local' ? $('#token').value.trim() : '',
+      save: $('#save').checked,
+      slot,
+    })
+    await lanUI.restoreMap(result, method)
+    lanUI.resetRetry()
+    fleet.remember(result, method, method === 'saved' || ($('#save').checked && !result.saveFailed))
+    savedLogin =
+      !!fleet.bots.get(result.unit)?.slot ||
+      (!result.unit && (method === 'saved' || ($('#save').checked && !result.saveFailed)))
+    retries = 0
+    version++
+    clearTimeout(demoTimer)
+    data = result
+    demo = false
+    mapBusy = false
+    clearTimeout(loadTimer)
+    selected = []
+    some = false
+    if (method !== 'switch') setAuto(savedLogin)
+    window.brain?.sample(result)
+    online = true
+    const keepEngine = current === 'engineering'
+    current = keepEngine ? 'engineering' : current === 'map' && profile().map ? 'map' : 'overview'
+    engineering.reset()
+    armed = false
+    offline.reset()
+    mapSrc = ''
+    atlas.reset()
+    resetView()
+    panel.close()
+    $('#fleetPanel').close()
+    mapView()
+    update()
+    if (keepEngine) queueMicrotask(() => engineering.show(current))
+    offline.restore()
+    if (data.cloud) refreshMap()
+    else lanUI.localMap()
+    toast(
+      result.saveFailed
+        ? 'Подключено. Сохранить вход в Связке ключей не удалось.'
+        : automatic
+          ? profile().name + ' · соединение восстановлено'
+          : profile().name + ' · подключено',
+    )
+  } catch (err) {
+    if ($('#fleetPanel').open) $('#fleetMsg').textContent = String(err)
+    else if (!automatic) {
+      response(err)
+      if (demo && autoEnabled() && fleet.preferred()) retryLater()
+    } else if (!String(err).startsWith('Нет сохранённого')) {
+      if (!retries) toast(String(err), 5500)
+      if (!String(err).includes('Связке ключей') && !String(err).includes('вручную')) retryLater()
+    }
+  } finally {
+    pausePanel(false)
+    update()
+    if (automatic) fleet.scan()
+  }
+}
+$('#local').onsubmit = (e) => {
+  e.preventDefault()
+  pair('local', 0, $('#ip').value, false, lanUI.chosen())
+}
+$('#recall').onclick = () => pair('saved', 0, '', false, fleet.preferred(false)?.slot)
+$('#forget').onclick = async () => {
+  try {
+    await invoke('forget', { slot: fleet.bots.get(data.unit)?.slot || null })
+    fleet.offline(true)
+    $('#forget').hidden = true
+    setAuto(false)
+    savedLogin = false
+    $('#autoLogin').checked = false
+    $('#autoLogin').disabled = true
+    $('#loginInfo').textContent = 'Автовход отключён.'
+    response('Запись BlankClean удалена из Связки ключей.')
+  } catch (err) {
+    response(err)
+  }
+}
+$('#refresh').onclick = async () => {
+  await poll(true)
+  if (data.cloud) refreshMap(true)
+}
+$('#disconnect').onclick = async () => {
+  pausePanel(true)
+  try {
+    await command('disconnect')
+    fleet.offline()
+    lanUI.resetRetry()
+    setAuto(false)
+    savedLogin = false
+    clearTimeout(loadTimer)
+    version++
+    mapBusy = false
+    demo = true
+    online = true
+    armed = false
+    selected = []
+    some = false
+    offline.reset()
+    mapSrc = ''
+    atlas.reset()
+    demoBox = null
+    data = initial()
+    demoPos = [151, 267]
+    stage = angle = 0
+    trail = walk
+    demoOrder = [10]
+    current = 'overview'
+    engineering.reset()
+    panel.close()
+    resetView()
+    mapView()
+    update()
+  } catch (err) {
+    response(err)
+  } finally {
+    pausePanel(false)
+  }
+}
+settings()
+mapView()
+update()
+
+window.addEventListener('DOMContentLoaded', () => {
+  offline.init()
+  lanUI.init()
+  restore()
+})

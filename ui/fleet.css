@@ -1,0 +1,339 @@
+.brand {
+  padding: 0 6px;
+  margin-left: -6px;
+  background: transparent;
+  border-radius: 10px;
+}
+.brand .ico {
+  width: 15px;
+  height: 15px;
+  color: var(--off);
+  margin-left: -5px;
+}
+#fleetPanel {
+  width: min(720px, 92vw);
+  max-height: 91vh;
+}
+#fleetTabs {
+  margin: 19px 0 16px;
+}
+#fleetTabs button {
+  flex: 1;
+}
+#fleetPanel .note,
+#stationPanel .note {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--off);
+  margin-top: 12px;
+}
+#fleetMsg:empty {
+  display: none;
+}
+#fleetMsg {
+  color: var(--red);
+}
+#botList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-height: 44vh;
+  overflow: auto;
+  margin-bottom: 16px;
+}
+#botList .bot {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  text-align: left;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 18px;
+  border-radius: 19px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  box-shadow: none;
+}
+#botList .bot:hover:enabled,
+#modelList button:hover:enabled {
+  background-color: var(--hover);
+}
+#botList .bot.active {
+  background: var(--select);
+  border-color: var(--accent);
+}
+#botList .bot .ico {
+  width: 30px;
+  height: 30px;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+#botList strong,
+#modelList strong {
+  font-weight: 600;
+  letter-spacing: -0.25px;
+}
+#botList strong {
+  font-size: 17px;
+}
+#botList .bot small,
+#modelList small {
+  font-size: 12px;
+  color: var(--off);
+}
+#botList .bot span {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  margin-top: 8px;
+}
+#botList .bot em {
+  font-size: 12px;
+  color: var(--accent);
+  font-style: normal;
+  position: absolute;
+  top: 15px;
+  right: 15px;
+}
+#addBot,
+#addAnother,
+#stationPanel button[data-dock] {
+  width: 100%;
+}
+#addAnother {
+  margin: 8px 0;
+}
+#modelSearch {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.directoryGrid {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  gap: 14px;
+  height: clamp(280px, 49vh, 425px);
+}
+#modelList,
+#modelCard {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#modelList button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  background: none;
+}
+#modelList button.selected {
+  background: var(--select);
+  color: var(--accent);
+}
+#modelCard {
+  border-radius: 18px;
+  padding: 12px 16px 16px;
+  text-align: center;
+  background: var(--surface);
+}
+#modelCard h3 {
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  font-weight: 600;
+}
+#modelId {
+  font-size: 12px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#features {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+#features span {
+  font-size: 12px;
+  padding: 5px 9px;
+  border-radius: 9px;
+  color: var(--accent);
+  background: var(--select);
+}
+#preview {
+  height: clamp(87px, 16vh, 152px);
+  margin-bottom: 8px;
+}
+.viewer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.viewer canvas,
+.viewer img {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  touch-action: none;
+  cursor: grab;
+}
+.viewer canvas:active {
+  cursor: grabbing;
+}
+.viewer:before {
+  content: '';
+  position: absolute;
+  bottom: 2%;
+  height: 48%;
+  width: 80%;
+  background: radial-gradient(closest-side, #0b192c47, transparent);
+  filter: blur(4px);
+  z-index: -1;
+}
+#showroom:before {
+  bottom: 0;
+  height: 42%;
+  max-width: 145cqh;
+}
+#showroom:after {
+  content: '3D  ·  Схема';
+  position: absolute;
+  bottom: 4%;
+  right: 5%;
+  font-size: 11px;
+  color: var(--soft);
+}
+#dockControls {
+  display: grid;
+  gap: 9px;
+  margin: 18px 0 12px;
+}
+#station {
+  background: var(--select);
+  color: var(--accent);
+  min-height: 36px;
+}
+#station .ico:last-child {
+  margin-left: auto;
+}
+#profileInfo {
+  background: var(--block);
+  border-radius: 18px;
+  padding: 18px;
+}
+#seeProfile {
+  padding: 0;
+  color: var(--accent);
+  background: transparent;
+}
+#stationPanel {
+  width: 390px;
+}
+aside:has(#station:not([hidden])) {
+  gap: 10px;
+}
+aside:has(#station:not([hidden])) .range {
+  margin-top: 4px;
+}
+#devices {
+  max-height: 35vh;
+  overflow: auto;
+}
+@media (max-height: 730px) {
+  aside:has(#station:not([hidden])) .config {
+    gap: 6px;
+  }
+  aside:has(#station:not([hidden])) {
+    padding: 16px;
+  }
+}
+@media (max-width: 1115px) {
+  .brand .ico {
+    display: none;
+  }
+  .shortcuts button {
+    padding-inline: 11px;
+  }
+}
+
+#botList:has(.bot:only-child) {
+  grid-template-columns: 1fr;
+}
+#botList .bot:only-child {
+  padding-left: 85px;
+}
+#botList .bot:only-child .ico {
+  position: absolute;
+  left: 25px;
+  top: calc(50% - 19px);
+  width: 38px;
+  height: 38px;
+}
+#modelCard {
+  position: relative;
+}
+#modelCard .note {
+  margin: 8px 0;
+}
+#modelCard button {
+  width: 100%;
+  margin: 0;
+}
+#modelCard #preview {
+  height: clamp(74px, 13.2vh, 140px);
+}
+#fleetPanel .seg {
+  flex-shrink: 0;
+}
+#features {
+  margin-top: 8px;
+}
+#features span {
+  font-size: 11.5px;
+  padding: 4px 8px;
+}
+#fleetPanel #modelSearch {
+  min-height: 36px;
+}
+@media (max-height: 740px) {
+  #fleetPanel {
+    padding: 18px 22px;
+  }
+  #modelCard {
+    padding: 7px 10px 12px;
+  }
+  #features {
+    gap: 4px;
+  }
+  #modelCard #preview {
+    height: clamp(64px, 11vh, 90px);
+  }
+  #modelCard .note {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  #fleetTabs {
+    margin: 12px 0;
+  }
+  .directoryGrid {
+    height: 52vh;
+  }
+}
+
+#brandName {
+  max-width: clamp(96px, 10vw, 150px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 1115px) {
+  #brandName {
+    max-width: 91px;
+  }
+}

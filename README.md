@@ -14,6 +14,10 @@
   <a href="README.ru.md"><strong>Русский</strong></a> &nbsp; · &nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/latest">All downloads</a> &nbsp; · &nbsp; <a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="https://github.com/tbhworld/BlankClean/issues/new">Report an issue</a>
 </p>
 
+## v1.1.5 development preview
+
+[Try Dreamehome](docs/dreamehome.md) with the L50s Pro Ultra or L50s Pro Ultra Complete. This cloud connection is experimental. The downloads above are still v1.1 and the following guide describes that release.
+
 ## Inside BlankClean
 
 <p align="center">

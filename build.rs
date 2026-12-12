@@ -4,6 +4,15 @@ fn main() {
     if std::fs::read_to_string("ui/models.js").ok().as_ref() != Some(&models) {
         std::fs::write("ui/models.js", models).expect("write profiles");
     }
+    println!("cargo:rerun-if-changed=bridge/dreame_models.json");
+    let profiles = format!(
+        "const dreameModels = {}\n",
+        include_str!("bridge/dreame_models.json")
+    );
+    let file = std::path::Path::new("ui/dreame-models.js");
+    if std::fs::read_to_string(file).ok().as_ref() != Some(&profiles) {
+        std::fs::write(file, profiles).expect("write Dreamehome profiles");
+    }
     println!("cargo:rerun-if-changed=src/profile.json");
     let file = std::path::Path::new("ui/catalog.js");
     let catalog = format!(

@@ -1,5 +1,6 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 mod activity;
+mod dreame;
 #[cfg(not(target_os = "macos"))]
 mod keychain;
 mod lan;
@@ -35,9 +36,11 @@ struct State {
     others: Mutex<Sessions>,
     cloud: Mutex<Option<Value>>,
     auth: Mutex<Option<Login>>,
+    dreame: Mutex<Option<Login>>,
     map: Mutex<Option<Frame>>,
 }
 struct Login {
+    input: Option<std::process::ChildStdin>,
     child: privacy::Worker,
     rx: mpsc::Receiver<Result<Value>>,
     found: Option<Value>,
@@ -55,6 +58,9 @@ fn lock<T>(x: &Mutex<T>) -> Result<MutexGuard<'_, T>> {
 }
 static BRIDGE: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
 fn helper(state: &State, req: &Value) -> Result<privacy::Worker> {
+    Ok(open_pipe(state, req)?.0)
+}
+fn open_pipe(state: &State, req: &Value) -> Result<(privacy::Worker, std::process::ChildStdin)> {
     let mut gate = lock(&state.gate)?;
     gate.allow()?;
     let mut cmd = Command::new(BRIDGE.get().ok_or(FAILED)?);
@@ -70,8 +76,16 @@ fn helper(state: &State, req: &Value) -> Result<privacy::Worker> {
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|_| FAILED)?;
-    writeln!(child.stdin.take().ok_or(FAILED)?, "{req}").map_err(|_| FAILED)?;
-    gate.register(child, req["op"] == "login")
+    let mut input = child.stdin.take().ok_or(FAILED)?;
+    if writeln!(input, "{req}").is_err() {
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err(FAILED.into());
+    }
+    Ok((
+        gate.register(child, req["op"].as_str().unwrap_or_default())?,
+        input,
+    ))
 }
 fn parse(s: &str) -> Result<Value> {
     let result: Value = serde_json::from_str(s).map_err(|_| FAILED)?;
@@ -98,6 +112,7 @@ fn qr_begin(region: String, state: tauri::State<State>) -> Result<()> {
         }
     });
     *auth = Some(Login {
+        input: None,
         child,
         rx,
         found: None,
@@ -109,6 +124,7 @@ fn qr_read(state: tauri::State<State>) -> Result<Value> {
     let mut auth = lock(&state.auth)?;
     let login = auth.as_mut().ok_or(EXPIRED)?;
     match login.rx.try_recv() {
+        Ok(Ok(reply)) if login.input.is_some() => dreame::choices(login, reply),
         Ok(Ok(reply)) if reply["qr"].is_string() => Ok(json!({"qr":reply["qr"]})),
         Ok(Ok(reply)) => {
             let devices: Vec<_> = reply["devices"]
@@ -271,6 +287,9 @@ fn pair_inner(
     if current.as_ref().is_some_and(|r| r.remote) {
         return Err("Сначала выйдите из пульта.".into());
     }
+    if method == "dreame" {
+        return dreame::select(state, &mut current, index);
+    }
     let selected = slot.as_deref();
     let account_name = account(selected)?;
     if method == "switch" {
@@ -306,6 +325,9 @@ fn pair_inner(
         }
         "qr" => {
             let auth = lock(&state.auth)?;
+            if auth.as_ref().is_some_and(|login| login.input.is_some()) {
+                return Err(EXPIRED.into());
+            }
             let v = auth
                 .as_ref()
                 .and_then(|l| l.found.as_ref())
@@ -398,6 +420,7 @@ fn activate(
     {
         others.insert(old.unit(), (old, cloud.take()));
     }
+    *lock(&state.dreame)? = None;
     *current = Some(target.0);
     *cloud = target.1;
     *map = None;
@@ -577,6 +600,9 @@ async fn device(
     task(move || {
         let state = app.state::<State>();
         let mut guard = lock(&state.robot)?;
+        if guard.is_none() && unit.starts_with("dh") {
+            return dreame::device(&state, &unit, &op, value, &rooms);
+        }
         let robot = guard.as_mut().ok_or(EXPIRED)?;
         require_unit(robot, &unit)?;
         if op == "disconnect" {
@@ -630,6 +656,7 @@ fn main() {
             mac::desktop,
             discover,
             map_access,
+            dreame::dreame_begin,
             qr_begin,
             qr_read,
             cancel,

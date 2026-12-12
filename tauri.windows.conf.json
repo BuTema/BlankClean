@@ -2,7 +2,7 @@
   "app": {
     "windows": [
       {
-        "title": "BlankClean v1.1",
+        "title": "BlankClean v1.1.5",
         "width": 1200,
         "height": 785,
         "minWidth": 935,

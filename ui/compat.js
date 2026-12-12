@@ -55,9 +55,14 @@ window.compatUI = (() => {
     const p = profile(),
       blocked = privacyUI.blocked
     $('#compatHead h3').textContent = p.name
-    $('#compatHead p').textContent =
-      modelId() + ' · ' + (p.kind === 'miot' ? 'MIoT' : 'miIO') + (data.fw ? ' · ' + data.fw : '')
-    $('#compatHead b').textContent = demo ? tr('Демо') : online ? 'Wi-Fi' : tr('Нет связи')
+    $('#compatHead p').textContent = modelId() + ' · ' + protocolName(p) + (data.fw ? ' · ' + data.fw : '')
+    $('#compatHead b').textContent = demo
+      ? tr('Демо')
+      : online
+        ? p.kind === 'dreamehome'
+          ? 'Dreamehome'
+          : 'Wi-Fi'
+        : tr('Нет связи')
     for (const b of $$('[data-cap]')) {
       const on = page === b.dataset.cap
       b.classList.toggle('selected', on)
@@ -145,6 +150,14 @@ window.compatUI = (() => {
             'Ответы последнего опроса. Отсутствие значения не доказывает, что в роботе нет такого датчика.',
             'Latest poll results. A missing value does not mean the sensor is absent.',
           )
+    } else if (p.kind === 'dreamehome') {
+      row(t('Управление', 'Control'), 'Dreamehome · HTTPS', blocked ? 'pending' : 'available')
+      row(t('Показания', 'Readings'), demo ? 'MQTT / HTTPS' : data.mqtt ? 'MQTT' : 'HTTPS')
+      row(tr('Карта'), no)
+      $('#capNote').textContent = t(
+        'Нужны аккаунт Dreamehome и интернет. Поддержка модели экспериментальная.',
+        'Requires a Dreamehome account and internet. Experimental model support.',
+      )
     } else {
       row(t('Управление и показания', 'Controls and readings'), local, 'available')
       row(

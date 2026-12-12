@@ -12,8 +12,10 @@ window.privacyUI = (() => {
     $('#' + id).textContent = text
   }
   function paint() {
-    const blocked = !!stats?.blocked
-    for (const node of [$('#easyQR'), $('#cardQR'), $('[data-tab=qr]')]) node.hidden = blocked
+    const blocked = !!stats?.blocked,
+      dh = data.provider === 'dreamehome'
+    for (const node of [$('#easyQR'), $('#cardQR'), $('[data-tab=qr]'), $('[data-tab=dreame]')])
+      node.hidden = blocked
     $('#tabs').classList.toggle('localMode', blocked)
     $('#blockedHint').hidden = !blocked
     if (!root.open || $('#privacyPane').hidden) return
@@ -23,17 +25,24 @@ window.privacyUI = (() => {
       'privacyTitle',
       blocked
         ? phrase('Облако заблокировано', 'Cloud blocked')
-        : data.cloud && !demo
-          ? phrase('Загрузка карт включена', 'Map updates enabled')
-          : phrase('Прямое управление', 'Direct control'),
+        : dh
+          ? 'Dreamehome · Beta'
+          : data.cloud && !demo
+            ? phrase('Загрузка карт включена', 'Map updates enabled')
+            : phrase('Прямое управление', 'Direct control'),
     )
     put(
       'privacyLead',
       blocked
         ? phrase('Доступна домашняя сеть', 'Home network only')
-        : phrase('Команды идут по Wi-Fi прямо на робота', 'Commands go directly to the robot over Wi-Fi'),
+        : dh
+          ? phrase('Команды передаются через облако Dreame', 'Commands go through the Dreame cloud')
+          : phrase('Команды идут по Wi-Fi прямо на робота', 'Commands go directly to the robot over Wi-Fi'),
     )
-    put('privacyLink', demo ? tr('Демо') : online ? phrase('Локально', 'Local') : tr('Нет связи'))
+    put(
+      'privacyLink',
+      demo ? tr('Демо') : online ? (dh ? 'Dreamehome' : phrase('Локально', 'Local')) : tr('Нет связи'),
+    )
     put('privacyMap', blocked ? phrase('Запрещено', 'Blocked') : onOff(!demo && data.cloud))
     put(
       'privacyPlan',
@@ -52,11 +61,15 @@ window.privacyUI = (() => {
           ? phrase('В хранилище ОС', 'System vault')
           : phrase('До выхода', 'This session'),
     )
-    put('requestCount', stats ? stats.login + stats.maps : '—')
+    put('requestCount', stats ? stats.login + stats.maps + (stats.dreame || 0) : '—')
     put(
       'requestSplit',
       stats
-        ? phrase('Вход ', 'Sign-in ') + stats.login + phrase('  ·  Карта ', '  ·  Maps ') + stats.maps
+        ? phrase('Вход ', 'Sign-in ') +
+            stats.login +
+            phrase('  ·  Карта ', '  ·  Maps ') +
+            stats.maps +
+            (stats.dreame ? '  ·  Dreamehome ' + stats.dreame : '')
         : phrase('Счётчик недоступен', 'Counter unavailable'),
     )
   }
@@ -85,6 +98,7 @@ window.privacyUI = (() => {
         try {
           for (const k of Object.keys(localStorage)) if (k.startsWith('bc6.map.')) localStorage.removeItem(k)
         } catch {}
+        if (data.provider === 'dreamehome') await disconnectRobot(true)
         if (!demo) {
           data.cloud = false
           atlas.leave()
@@ -101,7 +115,7 @@ window.privacyUI = (() => {
         put(
           'macMsg',
           result.blocked
-            ? phrase('Вход и запросы карт остановлены.', 'Sign-in and map requests stopped.')
+            ? phrase('Облачные подключения остановлены.', 'Cloud connections stopped.')
             : phrase(
                 'Доступ разрешён. Загрузку карты можно включить в подключении.',
                 'Allowed. Enable map updates in Connection.',

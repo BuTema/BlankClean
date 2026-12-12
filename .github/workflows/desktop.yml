@@ -54,7 +54,8 @@ jobs:
       - name: Cloud adapter and synthetic maps
         run: |
           PYTHONPATH=bridge python tests/test_cloud.py
-          python -m PyInstaller --clean -y --noupx --onedir --name CloudBridge --specpath build --distpath build/dist --workpath build/tmp bridge/cloud.py
+          PYTHONPATH=bridge python tests/test_dreame.py
+          bash bridge/build.sh
       - name: Protocol and simulator
         run: cargo test --release --locked
       - name: macOS on Apple silicon

@@ -14,3 +14,11 @@ result = subprocess.run(
 )
 assert json.loads(result.stdout) == {"error": "Проверьте регион Xiaomi Home."}
 print("PASS · packaged helper runs without credentials or network access")
+
+result = subprocess.run(
+    [str(exe)], input=b'{"op":"dreame","region":"test-invalid"}\n',
+    capture_output=True, timeout=30, check=True,
+)
+assert json.loads(result.stdout) == {"error": "Проверьте аккаунт и регион Dreamehome."}
+assert b"BC_REQUEST" not in result.stderr
+print("PASS · Dreamehome adapter and model data loaded offline")

@@ -11,7 +11,8 @@ source .venv/bin/activate
 # In Git Bash on Windows, use source .venv/Scripts/activate instead
 python -m pip install -r bridge/requirements.txt
 PYTHONPATH=bridge python tests/test_cloud.py
-python -m PyInstaller --clean -y --noupx --onedir --name CloudBridge --specpath build --distpath build/dist --workpath build/tmp bridge/cloud.py
+PYTHONPATH=bridge python tests/test_dreame.py
+bash bridge/build.sh
 cargo test --release --locked
 ```
 
@@ -40,7 +41,7 @@ Installers appear under target/release/bundle. Each platform config includes the
 ```sh
 npm install --no-save --no-package-lock playwright@1.62.1
 npx playwright install chromium
-for name in interface diagnostics restart pro fleet network offline languages local11 activity
+for name in interface diagnostics restart pro fleet network offline languages local11 activity dreame
 do
   node "tests/$name.cjs" || exit 1
 done
@@ -52,5 +53,5 @@ Set CHROME_BIN if using an existing Chromium executable. Tests inject in-memory 
 
 - Rust entry point, device and discovery logic in src. The Apple desktop integration is in Swift.
 - The local UI and English translations live in ui. The build script regenerates catalog.js and models.js from the JSON profiles in src.
-- The optional QR and map helper lives in bridge. The app does not expose a local HTTP server.
+- The optional Xiaomi Home and Dreamehome adapters live in bridge. The build also generates dreame-models.js from bridge/dreame_models.json. The app does not expose a local HTTP server.
 - Third-party notices are in licenses. Use the existing registry snapshot for ordinary builds. To refresh it deliberately, run `python registry/sync.py build/specs` and `python registry/compile.py build/specs`, review the diff, then rebuild and retest.

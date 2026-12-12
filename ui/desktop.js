@@ -106,10 +106,10 @@ window.macUI = (() => {
       lastIssue = lastToast = last = ''
       cleaning = false
       intent++
-      $('#away').checked = read('away') && !demo
+      $('#away').checked = read('away') && !demo && data.provider !== 'dreamehome'
       send('away', $('#away').checked ? 'on' : 'off')
     }
-    $('#away').disabled = demo
+    $('#away').disabled = demo || data.provider === 'dreamehome'
     const status =
       (demo
         ? tr('Демо · ')
@@ -220,7 +220,14 @@ window.macUI = (() => {
       return speak()
     }
     if (payload === 'away') {
-      if (!read('away') || demo || blocked() || ![2, 9].includes(data.status)) return
+      if (
+        data.provider === 'dreamehome' ||
+        !read('away') ||
+        demo ||
+        blocked() ||
+        ![2, 9].includes(data.status)
+      )
+        return
       const seq = ++intent,
         epoch = version
       if (!(await poll())) return

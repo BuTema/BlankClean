@@ -136,7 +136,32 @@ const lanUI = (() => {
     $('#mapReport').hidden = modelId() !== baseModel
     $('#badge').classList.toggle('retrying', !online)
     if (!online) $('#badge').textContent = polling ? tr('Поиск…') : tr('Нет связи')
+    const dh = data.provider === 'dreamehome'
+    if (dh && online) $('#badge').textContent = 'Dreamehome'
     if (!panel.open || $('#paired').hidden) return
+    $('#autoLogin').parentElement.hidden = dh
+    const indicator = $('#paired .radioIcon')
+    const symbol = dh ? 'cloud' : 'wifi'
+    if (indicator.dataset.symbol !== symbol) {
+      indicator.innerHTML = icon(symbol)
+      indicator.dataset.symbol = symbol
+    }
+    if (dh) {
+      $('#connectionState').textContent = online ? 'Dreamehome · Beta' : tr('Нет связи')
+      $('#pairedInfo').textContent = data.model + ' · ' + (data.mqtt ? 'MQTT' : 'HTTPS')
+      $('#paired .lanStatus').classList.toggle('scanning', polling)
+      $('#refresh').disabled = authBusy || polling
+      $('#loginInfo').textContent = phrase(
+        'Вход действует до смены робота или выхода из приложения.',
+        'Signed in until you switch robots or quit the app.',
+      )
+      $('#mapSwitch').hidden = true
+      $('#cloudInfo').textContent = phrase(
+        'Команды передаются через облако Dreame. Карты пока недоступны.',
+        'Commands go through the Dreame cloud. Maps are not available yet.',
+      )
+      return
+    }
     $('#connectionState').textContent = online
       ? tr('Подключён по Wi-Fi')
       : polling

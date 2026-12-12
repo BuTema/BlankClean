@@ -18,6 +18,7 @@ pub struct Gate {
     workers: Vec<Weak<Mutex<Child>>>,
     login: Arc<AtomicU64>,
     maps: Arc<AtomicU64>,
+    dreame: Arc<AtomicU64>,
 }
 impl Gate {
     pub fn init(&mut self, file: PathBuf) {
@@ -31,12 +32,12 @@ impl Gate {
             Ok(())
         }
     }
-    pub fn register(&mut self, mut child: Child, login: bool) -> Result<Worker> {
+    pub fn register(&mut self, mut child: Child, operation: &str) -> Result<Worker> {
         let stream = child.stderr.take().ok_or(FAILED)?;
-        let count = if login {
-            self.login.clone()
-        } else {
-            self.maps.clone()
+        let count = match operation {
+            "dreame" => self.dreame.clone(),
+            "login" => self.login.clone(),
+            _ => self.maps.clone(),
         };
         std::thread::spawn(move || {
             for s in BufReader::new(stream).lines().map_while(|line| line.ok()) {
@@ -73,7 +74,7 @@ impl Gate {
         Ok(())
     }
     fn summary(&self) -> Value {
-        json!({"blocked":self.blocked,"login":self.login.load(Ordering::Relaxed),"maps":self.maps.load(Ordering::Relaxed)})
+        json!({"blocked":self.blocked,"login":self.login.load(Ordering::Relaxed),"maps":self.maps.load(Ordering::Relaxed),"dreame":self.dreame.load(Ordering::Relaxed)})
     }
 }
 #[tauri::command]
@@ -85,6 +86,7 @@ pub async fn cloud_privacy(app: tauri::AppHandle, blocked: Option<bool>) -> Resu
             lock(&state.gate)?.set(on)?;
             if on {
                 *lock(&state.auth)? = None;
+                *lock(&state.dreame)? = None;
                 let mut current = lock(&state.robot)?;
                 if let Some(r) = current.as_mut() {
                     r.map_enabled = false;
@@ -111,7 +113,10 @@ fn persists_and_denies_both_helpers() {
     assert!(other.allow().is_err());
     other.set(false).unwrap();
     assert!(other.allow().is_ok());
-    assert_eq!(other.summary(), json!({"blocked":false,"maps":0,"login":0}));
+    assert_eq!(
+        other.summary(),
+        json!({"blocked":false,"dreame":0,"maps":0,"login":0})
+    );
 }
 
 #[test]
@@ -131,18 +136,21 @@ fn count_markers_terminate_active_worker_and_block_relaunch() {
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    let worker = gate.register(child, false).unwrap();
+    let worker = gate.register(child, "map").unwrap();
     for _ in 0..100 {
         if gate.summary()["maps"] == 2 {
             break;
         }
         std::thread::sleep(Duration::from_millis(12));
     }
-    assert_eq!(gate.summary(), json!({"blocked":false,"maps":2,"login":0}));
+    assert_eq!(
+        gate.summary(),
+        json!({"blocked":false,"dreame":0,"maps":2,"login":0})
+    );
     gate.set(true).unwrap();
     assert!(worker.lock().unwrap().try_wait().unwrap().is_some());
     drop(gate);
-    for op in ["login", "map"] {
+    for op in ["login", "map", "dreame"] {
         assert_eq!(
             super::helper(&state, &json!({"op":op})).unwrap_err(),
             BLOCKED

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>BlankClean v1.1</title>
+    <title>BlankClean v1.1.5</title>
     <script defer src="english.js"></script>
     <script defer src="edition.js"></script>
     <script defer src="insights.en.js"></script>
@@ -19,6 +19,7 @@
     <script defer src="three.min.js"></script>
     <script defer src="atlas.js"></script>
     <script defer src="models.js"></script>
+    <script defer src="dreame-models.js"></script>
     <script defer src="showroom.js"></script>
     <script defer src="fleet.js"></script>
     <link rel="stylesheet" href="fleet.css" />
@@ -26,6 +27,7 @@
     <script defer src="network.js"></script>
     <script defer src="offline.js"></script>
     <script defer src="app.js"></script>
+    <script defer src="dreame.js"></script>
     <script defer src="engineering.js"></script>
     <script defer src="brain.js"></script>
     <script defer src="controls.js"></script>
@@ -664,8 +666,7 @@
           <span>Только локальная сеть</span><input type="checkbox" id="localOnly" role="switch" disabled />
         </label>
         <p class="note">
-          Блокирует вход и запросы карт Xiaomi Home для всех роботов в BlankClean. Настройки самих пылесосов
-          не меняются.
+          Отключает Dreamehome и блокирует вход и загрузку карт Xiaomi Home для всех роботов.
         </p>
         <div class="privacyRows">
           <div><i>wifi</i><span>Управление</span><b id="privacyLink"></b></div>
@@ -679,8 +680,7 @@
           <b id="requestCount">—</b>
         </div>
         <p class="note">
-          С начала работы приложения. Считаем обращения модуля Xiaomi Home, включая неудачные попытки. Адреса
-          и содержимое запросов не записываем.
+          HTTPS-запросы к Xiaomi Home и Dreamehome с запуска приложения, включая неудачные. Сообщения MQTT не учитываются.
         </p>
       </section>
       <p id="macMsg" role="status"></p>
@@ -803,6 +803,7 @@
         <div id="tabs" class="seg">
           <button data-tab="nearby"><i>radar</i>Рядом</button>
           <button data-tab="qr"><i>qr-code</i>Xiaomi Home</button>
+          <button data-tab="dreame"><i>cloud</i>Dreamehome</button>
           <button data-tab="local"><i>key-round</i>IP и токен</button>
         </div>
         <section id="nearby">
@@ -849,6 +850,31 @@
             подключения.
           </p>
         </div>
+        <section id="dreame" hidden>
+          <div class="dhIntro">
+            <div class="radioIcon"><i>cloud</i></div>
+            <div><h3>Dreamehome <small>Beta</small></h3><p>L50s Pro Ultra · L50s Pro Ultra Complete</p></div>
+          </div>
+          <form id="dhForm" autocomplete="off">
+            <label>Регион аккаунта<select id="dhRegion">
+              <option value="eu">Европа</option>
+              <option value="ru">Россия</option>
+              <option value="us">США</option>
+              <option value="sg">Сингапур</option>
+              <option value="cn">Китай</option>
+              <option value="kr">Южная Корея</option>
+              <option value="by">Беларусь</option>
+            </select></label>
+            <label>Логин Dreamehome<input id="dhAccount" maxlength="320" spellcheck="false" autocapitalize="off" autocomplete="off" required /></label>
+            <label>Пароль<input id="dhPassword" maxlength="1024" type="password" autocomplete="off" required /></label>
+            <button type="submit" class="primary" id="dhSubmit">Войти и найти роботов</button>
+          </form>
+          <div id="dhPicker" hidden>
+            <div id="dhList"></div>
+            <button type="button" id="dhAgain">Сменить аккаунт</button>
+          </div>
+          <p class="note">Команды и статус передаются через облако Dreame. Пароль не сохраняется. После перезапуска потребуется войти снова. Карты пока недоступны.</p>
+        </section>
         <form id="local" hidden>
           <div id="chosenRobot" hidden>
             <img alt="" src="vacuum.svg" />

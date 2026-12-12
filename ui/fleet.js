@@ -1,3 +1,14 @@
+for (const [id, name] of Object.entries(dreameModels)) {
+  models[id] = {
+    name,
+    kind: 'dreamehome',
+    actions: { start: [2, 1], pause: [2, 2], resume: [2, 1], stop: [4, 2], home: [3, 1] },
+    read: { status: [2, 1], battery: [3, 1], area: [4, 3], time: [4, 2], faults: [2, 2] },
+    writes: {},
+  }
+}
+const protocolName = (p) =>
+  p.kind === 'dreamehome' ? 'Dreamehome · Beta' : p.kind === 'miot' ? 'MIoT' : 'miIO'
 const baseModel = 'xiaomi.vacuum.ov71gl'
 const modelId = () => data.model || baseModel
 const profile = () => models[modelId()]
@@ -42,6 +53,8 @@ const fleet = (() => {
   }
   function remember(d, method, saved) {
     if (!d.unit) return
+    // A Dreamehome session ends when the selected account or robot changes.
+    for (const [key, bot] of bots) if (models[bot.model]?.kind === 'dreamehome') bots.delete(key)
     const old = bots.get(d.unit)
     const slot =
       method === 'switch'
@@ -185,7 +198,7 @@ const fleet = (() => {
     byId('modelCard').hidden = !p
     if (!p) return
     byId('modelName').textContent = p.name
-    byId('modelId').textContent = id + ' · ' + (p.kind === 'miot' ? 'MIoT' : 'miIO')
+    byId('modelId').textContent = id + ' · ' + protocolName(p)
     byId('features').replaceChildren(
       ...describe(p).map((t) => {
         const e = document.createElement('span')
@@ -298,6 +311,7 @@ const fleet = (() => {
     }
     const hasMap = !!p.map
     for (const el of [byId('quickMap'), $('[data-page=map]'), byId('target')]) el.hidden = !hasMap
+    $('[data-page=engineering]').hidden = p.kind === 'dreamehome'
     $('[data-page=remote]').hidden = !supports('drive')
     byId('scope').hidden = !supports('rooms') || !data.rooms?.length
     byId('zone').hidden = !supports('zone')

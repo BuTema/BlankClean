@@ -317,6 +317,7 @@ $$('[data-scope]').forEach(
 const panel = $('#modal')
 async function tabTo(name) {
   if (name === 'map' && !profile().map) return toast(tr('Для этой модели пока нет декодера карты.'))
+  if (name === 'engineering' && profile().kind === 'dreamehome') return
   if (name === 'remote' && !supports('drive')) return
   if (current === 'remote' && armed && name !== 'remote') {
     await run('exit')
@@ -432,7 +433,7 @@ async function poll(manual = false) {
   polling = true
   lanUI.paint()
   try {
-    const fresh = await command('poll')
+    const fresh = await command(manual && data.provider === 'dreamehome' ? 'refresh' : 'poll')
     if (demo || epoch !== version || busy || armed || authBusy) return
     const changed = JSON.stringify(fresh.rooms) !== JSON.stringify(data.rooms)
     data = fresh
@@ -445,7 +446,9 @@ async function poll(manual = false) {
       if (fresh.relocated && atlas.editing) atlas.leave()
       const message = fresh.relocated
         ? tr('Робот найден по новому адресу. Связь восстановлена.')
-        : tr('Связь восстановлена по Wi-Fi.')
+        : fresh.provider === 'dreamehome'
+          ? phrase('Связь с Dreamehome восстановлена.', 'Dreamehome reconnected.')
+          : tr('Связь восстановлена по Wi-Fi.')
       if (panel.open) response(message)
       else toast(message)
       if (fresh.cloud) refreshMap()
@@ -462,7 +465,12 @@ async function poll(manual = false) {
   } catch (err) {
     if (epoch !== version || authBusy) return
     if (manual) response(err)
-    else if (online) toast(tr('Нет ответа. Восстанавливаю связь по Wi-Fi…'))
+    else if (online)
+      toast(
+        data.provider === 'dreamehome'
+          ? localizedError(err)
+          : tr('Нет ответа. Восстанавливаю связь по Wi-Fi…'),
+      )
     if (online) engineering.connection(false)
     online = false
     lanUI.retry()
@@ -618,6 +626,7 @@ $('#loadMap').onclick = () => {
 }
 function cancelQR() {
   authVersion++
+  window.dreameUI?.reset()
   clearTimeout(authTimer)
   $('#qrPic').hidden = true
   $('#qrPic').replaceChildren()
@@ -628,7 +637,7 @@ function cancelQR() {
 }
 function changeTab(next) {
   if (authBusy) return
-  if (next === 'qr' && window.privacyUI?.blocked) next = 'local'
+  if (['qr', 'dreame'].includes(next) && window.privacyUI?.blocked) next = 'local'
   cancelQR()
   response('')
   tab = next
@@ -637,6 +646,8 @@ function changeTab(next) {
   $('#nearby').hidden = tab !== 'nearby'
   $('#local').hidden = tab !== 'local'
   $('#qr').hidden = tab !== 'qr'
+  $('#dreame').hidden = tab !== 'dreame'
+  $('#saveline').hidden = tab === 'dreame'
   if (tab === 'nearby' && panel.open && !$('#pairing').hidden) lanUI.search()
 }
 function openPanel(add = false) {
@@ -680,6 +691,11 @@ async function readQR(epoch) {
   try {
     const info = await invoke('qr_read')
     if (epoch !== authVersion) return
+    if (info?.provider === 'dreamehome') {
+      if (tab === 'dreame') dreameUI.show(info.devices)
+      return
+    }
+    if (tab === 'dreame' && info) throw tr('Сеанс подключения завершён.')
     if (info?.qr) {
       let img = new Image()
       img.src = 'data:image/png;base64,' + info.qr
@@ -803,12 +819,16 @@ async function pair(method, index = 0, ip = '', automatic = false, slot = null) 
       index,
       ip: ip.trim(),
       token: method === 'local' ? $('#token').value.trim() : '',
-      save: $('#save').checked,
+      save: method !== 'dreame' && $('#save').checked,
       slot,
     })
     await lanUI.restoreMap(result, method)
     lanUI.resetRetry()
-    fleet.remember(result, method, method === 'saved' || ($('#save').checked && !result.saveFailed))
+    fleet.remember(
+      result,
+      method,
+      method === 'saved' || (method !== 'dreame' && $('#save').checked && !result.saveFailed),
+    )
     savedLogin =
       !!fleet.bots.get(result.unit)?.slot ||
       (!result.unit && (method === 'saved' || ($('#save').checked && !result.saveFailed)))
@@ -822,10 +842,10 @@ async function pair(method, index = 0, ip = '', automatic = false, slot = null) 
     clearTimeout(loadTimer)
     selected = []
     some = false
-    if (method !== 'switch') setAuto(savedLogin)
+    if (!['switch', 'dreame'].includes(method)) setAuto(savedLogin)
     window.brain?.sample(result)
     online = true
-    const keepEngine = current === 'engineering'
+    const keepEngine = current === 'engineering' && profile().kind !== 'dreamehome'
     current = keepEngine ? 'engineering' : current === 'map' && profile().map ? 'map' : 'overview'
     engineering.reset()
     armed = false
@@ -851,8 +871,9 @@ async function pair(method, index = 0, ip = '', automatic = false, slot = null) 
   } catch (err) {
     if ($('#fleetPanel').open) $('#fleetMsg').textContent = localizedError(err)
     else if (!automatic) {
+      if (method === 'dreame') cancelQR()
       response(err)
-      const hint = window.privacyUI?.hint(err)
+      const hint = method !== 'dreame' && window.privacyUI?.hint(err)
       if (hint) $('#response').textContent += ' ' + hint
       if (demo && autoEnabled() && fleet.preferred()) retryLater()
     } else if (!String(err).startsWith('Нет сохранённого')) {
@@ -875,7 +896,7 @@ $('#forget').onclick = async () => {
     await invoke('forget', { slot: fleet.bots.get(data.unit)?.slot || null })
     fleet.offline(true)
     $('#forget').hidden = true
-    setAuto(false)
+    if (data.provider !== 'dreamehome') setAuto(false)
     savedLogin = false
     $('#autoLogin').checked = false
     $('#autoLogin').disabled = true
@@ -889,13 +910,14 @@ $('#refresh').onclick = async () => {
   await poll(true)
   if (data.cloud) refreshMap(true)
 }
-$('#disconnect').onclick = async () => {
+$('#disconnect').onclick = () => disconnectRobot()
+async function disconnectRobot(closedByPrivacy = false) {
   pausePanel(true)
   try {
-    await command('disconnect')
+    if (!closedByPrivacy) await command('disconnect')
     fleet.offline()
     lanUI.resetRetry()
-    setAuto(false)
+    if (data.provider !== 'dreamehome') setAuto(false)
     savedLogin = false
     clearTimeout(loadTimer)
     version++

@@ -14,6 +14,10 @@
   <a href="README.md"><strong>English</strong></a> &nbsp; · &nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/latest">Все версии</a> &nbsp; · &nbsp; <a href="#подключение">Подключение</a> &nbsp; · &nbsp; <a href="https://github.com/tbhworld/BlankClean/issues/new">Сообщить об ошибке</a>
 </p>
 
+## Тестовая версия 1.1.5
+
+[Подключение через Dreamehome](docs/dreamehome.md) для L50s Pro Ultra и L50s Pro Ultra Complete работает в тестовом режиме. Кнопки скачивания выше и инструкция ниже относятся к релизу 1.1.
+
 ## Что умеет BlankClean
 
 <p align="center">

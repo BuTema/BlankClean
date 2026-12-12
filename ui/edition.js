@@ -27,15 +27,15 @@ Object.assign(english, {
   'Проверяем движение по карте, без неё — прирост площади за 3 минуты. О контейнере напоминаем по числу уборок, которые видело приложение. Датчик заполнения не используется.':
     'Checks position on the live map or three minutes of area progress offline. Dustbin reminders count observed runs without measuring fill level.',
   'Только локальная сеть': 'Local only',
-  'Блокирует вход и запросы карт Xiaomi Home для всех роботов в BlankClean. Настройки самих пылесосов не меняются.':
-    'Blocks Xiaomi Home sign-in and map requests for all robots in BlankClean. Robot settings stay unchanged.',
+  'Отключает Dreamehome и блокирует вход и загрузку карт Xiaomi Home для всех роботов.':
+    'Disconnects Dreamehome and blocks Xiaomi Home sign-in and map requests for all robots.',
   Управление: 'Control',
   'Локальный план': 'Saved floor plan',
   'Запись маршрутов': 'Record routes',
   'Сохранённый вход': 'Saved sign-in',
   'Облачные запросы': 'Cloud requests',
-  'С начала работы приложения. Считаем обращения модуля Xiaomi Home, включая неудачные попытки. Адреса и содержимое запросов не записываем.':
-    'Xiaomi Home requests since launch, including failed attempts. Addresses and request contents are never logged.',
+  'HTTPS-запросы к Xiaomi Home и Dreamehome с запуска приложения, включая неудачные. Сообщения MQTT не учитываются.':
+    'HTTPS requests to Xiaomi Home and Dreamehome since launch, including failed attempts. MQTT messages are excluded.',
   'Разбор карты': 'Map insights',
   Проходы: 'Passes',
   Пробелы: 'Gaps',
@@ -54,4 +54,22 @@ Object.assign(english, {
   'Очистить метки и мебель': 'Clear pins and furniture',
   Удалить: 'Remove',
   Закрыть: 'Close',
+})
+Object.assign(english, {
+  'Регион аккаунта': 'Account region',
+  Китай: 'China',
+  'Южная Корея': 'South Korea',
+  Беларусь: 'Belarus',
+  'Логин Dreamehome': 'Dreamehome account',
+  Пароль: 'Password',
+  'Войти и найти роботов': 'Sign in and find robots',
+  'Сменить аккаунт': 'Switch account',
+  'Команды и статус передаются через облако Dreame. Пароль не сохраняется. После перезапуска потребуется войти снова. Карты пока недоступны.':
+    'Commands and status go through the Dreame cloud. Your password is never saved. Sign in again after restarting. Maps are not available yet.',
+  'Проверьте аккаунт и регион Dreamehome.': 'Check your Dreamehome account and region.',
+  'Нет ответа от Dreamehome. Проверьте подключение.': 'No response from Dreamehome. Check your connection.',
+  'Сеанс Dreamehome истёк. Подключитесь заново.': 'Dreamehome session expired. Sign in again.',
+  'Это устройство Dreamehome пока не поддерживается.': 'This Dreamehome device is not supported yet.',
+  'Dreamehome не подтвердил команду. Проверьте состояние робота.':
+    'Dreamehome did not confirm the command. Check the robot status.',
 })

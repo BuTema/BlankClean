@@ -129,6 +129,9 @@ def fetch(c, req):
 
 def main():
     req=json.loads(sys.stdin.readline())
+    if req.get("op") == "dreame":
+        from dreame import serve
+        return serve(req, metered(requests.Session()), sys.stdin, output)
     if req.get("region") not in REGIONS:
         return output(error="Проверьте регион Xiaomi Home.")
     connector=_XiaomiCloudConnector()

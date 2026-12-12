@@ -2,7 +2,9 @@ const baseModel = 'xiaomi.vacuum.ov71gl'
 const modelId = () => data.model || baseModel
 const profile = () => models[modelId()]
 const supports = (key) => !!profile()?.actions[key]
+const wasRead = (key) => (Array.isArray(data.reported) ? data.reported.includes(key) : data[key] != null)
 const writable = (key, v) =>
+  wasRead(key) &&
   data[key] != null &&
   !!profile()?.writes[key] &&
   (v === undefined || key === 'volume' || profile().writes[key].includes(v))
@@ -171,7 +173,7 @@ const fleet = (() => {
       p.actions.rooms && tr('Комнаты'),
       p.actions.zone && tr('Зоны'),
       p.actions.drive && tr('Пульт'),
-      p.actions.dust && tr('Станция'),
+      Object.keys(dockNames).some((k) => p.actions[k]) && tr('Станция'),
       p.read.brush && tr('Ресурс'),
       p.actions.locate && tr('Поиск'),
     ].filter(Boolean)
@@ -297,14 +299,17 @@ const fleet = (() => {
     const hasMap = !!p.map
     for (const el of [byId('quickMap'), $('[data-page=map]'), byId('target')]) el.hidden = !hasMap
     $('[data-page=remote]').hidden = !supports('drive')
-    $('[data-page=service]').hidden = !['brush', 'side', 'mop', 'filter'].some((k) => k in p.read)
-    byId('scope').hidden = !supports('rooms')
+    byId('scope').hidden = !supports('rooms') || !data.rooms?.length
     byId('zone').hidden = !supports('zone')
     byId('locate').hidden = !supports('locate')
-    byId('station').hidden = !supports('dust')
+    byId('station').hidden = !Object.keys(dockNames).some(supports)
     byId('station').disabled = busy || !online || authBusy || armed || awaiting
     const action = running() ? 'pause' : data.status === 5 && !some ? 'resume' : 'start'
-    byId('go').disabled ||= !supports(action)
+    byId('go').disabled ||=
+      !supports(action) ||
+      (action === 'start' &&
+        some &&
+        (!supports('rooms') || !selected.every((id) => data.rooms?.some((r) => r.id === id))))
     if (!supports(action))
       byId('go').textContent = running() ? tr('Пауза недоступна') : tr('Продолжение недоступно')
     let visible = 0
@@ -324,7 +329,7 @@ const fleet = (() => {
     byId('profileInfo').hidden = visible > 1
     $('#profileInfo p').textContent = describe(p).join(' · ')
     byId('advanced').hidden =
-      !Object.keys(p.writes).some((k) => writable(k)) && !supports('zone') && !supports('spot')
+      !Object.keys(p.writes).some((k) => writable(k)) && !['zone', 'spot', 'skip'].some(supports)
     if (byId('stationPanel').open) station()
   }
   function station() {

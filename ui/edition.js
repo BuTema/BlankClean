@@ -1,0 +1,57 @@
+Object.assign(english, {
+  Основные: 'General',
+  Конфиденциальность: 'Privacy',
+  'Найдено в домашней сети': 'Found on your network',
+  'Выберите робота для настройки': 'Choose a robot to set up',
+  'Подключить по QR-коду': 'Connect with QR code',
+  'Войти по QR': 'Use QR code',
+  'Не знаете токен? Войдите по QR-коду и выберите робота из списка Xiaomi Home.':
+    'No token? Sign in by QR code and select a robot from Xiaomi Home.',
+  'Вход по QR получит ключ у Xiaomi. Для подключения без облака введите токен ниже.':
+    'Use QR sign-in to get the key from Xiaomi. For local setup, enter the token below.',
+  'Для локального подключения введите токен miIO владельца.':
+    'Enter the owner’s miIO token for local control.',
+  'Выберите свой регион, отсканируйте QR-код камерой телефона и подтвердите вход у Xiaomi. Выберите робота из списка. Компьютер и робот должны быть в одной сети.':
+    'Choose your region. Scan the code with your phone camera and confirm on Xiaomi’s page. Select your robot. Both devices must be on the same network.',
+  'Включён режим «Только локальная сеть». Изменить его можно в настройках конфиденциальности.':
+    'Local only mode is on. Change it in Privacy settings.',
+  'Включён режим «Только локальная сеть».': 'Local only mode is on.',
+  'Не удалось сохранить режим подключения.': 'Could not save your connection preference.',
+  'Возможное застревание': 'Possible stalls',
+  'Ресурс расходников до 10%': 'Part life at 10% or less',
+  'Проверять пылесборник': 'Check dustbin',
+  'После каждой уборки': 'After each run',
+  'Через 3 уборки': 'Every 3 runs',
+  'Через 5 уборок': 'Every 5 runs',
+  'Через 10 уборок': 'Every 10 runs',
+  'Проверяем движение по карте, без неё — прирост площади за 3 минуты. О контейнере напоминаем по числу уборок, которые видело приложение. Датчик заполнения не используется.':
+    'Checks position on the live map or three minutes of area progress offline. Dustbin reminders count observed runs without measuring fill level.',
+  'Только локальная сеть': 'Local only',
+  'Блокирует вход и запросы карт Xiaomi Home для всех роботов в BlankClean. Настройки самих пылесосов не меняются.':
+    'Blocks Xiaomi Home sign-in and map requests for all robots in BlankClean. Robot settings stay unchanged.',
+  Управление: 'Control',
+  'Локальный план': 'Saved floor plan',
+  'Запись маршрутов': 'Record routes',
+  'Сохранённый вход': 'Saved sign-in',
+  'Облачные запросы': 'Cloud requests',
+  'С начала работы приложения. Считаем обращения модуля Xiaomi Home, включая неудачные попытки. Адреса и содержимое запросов не записываем.':
+    'Xiaomi Home requests since launch, including failed attempts. Addresses and request contents are never logged.',
+  'Разбор карты': 'Map insights',
+  Проходы: 'Passes',
+  Пробелы: 'Gaps',
+  Сравнение: 'Compare',
+  'Мой план': 'My plan',
+  '7 дней': '7 days',
+  '30 дней': '30 days',
+  'Все записи': 'All records',
+  Период: 'Period',
+  'План квартиры': 'Floor plan',
+  Мебель: 'Furniture',
+  'Привязать комнату': 'Link a room',
+  Комната: 'Room',
+  'Поставить метку': 'Add a pin',
+  Повернуть: 'Rotate',
+  'Очистить метки и мебель': 'Clear pins and furniture',
+  Удалить: 'Remove',
+  Закрыть: 'Close',
+})

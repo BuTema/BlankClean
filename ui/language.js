@@ -6,6 +6,10 @@ const bcLanguage = (() => {
   } catch {}
   return navigator.language?.startsWith('ru') ? 'ru' : 'en'
 })()
+// Remember the first-run locale before other preferences make this look like a legacy setup.
+try {
+  if (!localStorage.getItem('bc.language')) localStorage.setItem('bc.language', bcLanguage)
+} catch {}
 const bcLocale = bcLanguage === 'ru' ? 'ru-RU' : 'en-US'
 const macOS = !/Windows|Linux/.test(navigator.userAgent)
 function tr(text) {

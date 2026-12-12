@@ -38,9 +38,15 @@ const { pathToFileURL } = require('node:url')
       }
       await check('Overview')
       assert.match(await p.textContent('#heroStatus'), /Paused/)
-      for (const id of ['map', 'remote', 'service', 'insights', 'engineering']) {
+      for (const id of ['map', 'remote', 'insights', 'engineering']) {
         await click('[data-page="' + id + '"]')
         await check(id)
+        if (id === 'insights') {
+          for (const lens of ['health', 'summary', 'ledger', 'activity']) {
+            await click('[data-lens=' + lens + ']')
+            await check(lens)
+          }
+        }
       }
       assert.match(await p.innerText('#eng-lines'), /Battery level/)
       await click('[data-view=actions]')

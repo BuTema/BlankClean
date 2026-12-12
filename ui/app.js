@@ -205,37 +205,8 @@ function update() {
         : s !== 1
           ? tr('Нужен режим ожидания')
           : tr('Пульт выключен')
-  $('#items').innerHTML = [
-    ['brush', 'brush-cleaning', tr('Основная щётка')],
-    ['side', 'fan', tr('Боковая щётка')],
-    ['filter', 'wind', tr('Фильтр')],
-    ['mop', 'droplets', tr('Салфетки')],
-  ]
-    .map(([k, g, n]) => {
-      const v = data[k],
-        pct = v == null ? 0 : Math.min(100, Math.max(0, Number(v) || 0))
-      return (
-        '<div class="part"><div class="ring" style="--pct:' +
-        pct +
-        '%">' +
-        icon(g) +
-        '</div><div><h3>' +
-        n +
-        '</h3><strong>' +
-        (v == null ? '—' : pct + '<small>%</small>') +
-        '</strong></div></div>'
-      )
-    })
-    .join('')
-  $('#device').textContent = demo
-    ? tr('Демонстрационные данные. Подключите пылесос, чтобы увидеть его показания.')
-    : profile().name +
-      ' · ' +
-      data.ip +
-      tr(' · Прошивка ') +
-      (data.fw || '—') +
-      (data.faults?.length ? tr(' · Коды ошибок ') + data.faults.join(', ') : '')
   fleet.paint()
+  window.compatUI?.paint()
   lanUI.paint()
   window.brain?.update()
   window.macUI?.update()
@@ -486,7 +457,7 @@ async function poll(manual = false) {
       mapView()
     }
     if (manual && !back) response(tr('Получены свежие данные.'))
-    if (data.faults?.length && data.status === 15) toast(tr('Ошибка · ') + data.faults.join(', '), 5000)
+    window.macUI?.faultToast()
     return true
   } catch (err) {
     if (epoch !== version || authBusy) return
@@ -611,7 +582,7 @@ function mapMessage(msg) {
   $('#loadMap').disabled = mapBusy
 }
 async function refreshMap(manual = false) {
-  if (demo || !profile().map || !data.cloud || mapBusy) return
+  if (window.privacyUI?.blocked || demo || !profile().map || !data.cloud || mapBusy) return
   mapBusy = true
   const epoch = version
   clearTimeout(loadTimer)
@@ -657,6 +628,7 @@ function cancelQR() {
 }
 function changeTab(next) {
   if (authBusy) return
+  if (next === 'qr' && window.privacyUI?.blocked) next = 'local'
   cancelQR()
   response('')
   tab = next
@@ -684,6 +656,7 @@ function openPanel(add = false) {
   $('#recall').hidden = add
   $('#autoLogin').checked = savedLogin && autoEnabled()
   $('#autoLogin').disabled = !savedLogin
+  $('#nearbyCard').hidden = true
   panel.showModal()
   changeTab('nearby')
   lanUI.paint()
@@ -719,7 +692,12 @@ async function readQR(epoch) {
     }
     if (info?.devices) {
       $('#qrPic').hidden = true
-      response(tr('Выберите робот. Если IP изменился, исправьте его перед подключением.'))
+      response(
+        phrase(
+          'Выберите робота. Если IP изменился, исправьте его перед подключением.',
+          'Choose your robot. Update its IP first if the address has changed.',
+        ),
+      )
       info.devices.forEach((d, i) => {
         const label = document.createElement('label'),
           ip = document.createElement('input'),
@@ -749,6 +727,7 @@ async function readQR(epoch) {
   }
 }
 $('#getQR').onclick = async () => {
+  if (window.privacyUI?.blocked) return
   cancelQR()
   const epoch = authVersion
   $('#getQR').disabled = true
@@ -770,6 +749,7 @@ function pausePanel(flag) {
   )
   $('#autoLogin').disabled = flag || !savedLogin
   lanUI.renderSearch()
+  window.privacyUI?.paint()
 }
 let savedLogin = false,
   restoreTimer,
@@ -836,6 +816,7 @@ async function pair(method, index = 0, ip = '', automatic = false, slot = null) 
     version++
     clearTimeout(demoTimer)
     data = result
+    $('#nearbyCard').hidden = true
     demo = false
     mapBusy = false
     clearTimeout(loadTimer)
@@ -871,6 +852,8 @@ async function pair(method, index = 0, ip = '', automatic = false, slot = null) 
     if ($('#fleetPanel').open) $('#fleetMsg').textContent = localizedError(err)
     else if (!automatic) {
       response(err)
+      const hint = window.privacyUI?.hint(err)
+      if (hint) $('#response').textContent += ' ' + hint
       if (demo && autoEnabled() && fleet.preferred()) retryLater()
     } else if (!String(err).startsWith('Нет сохранённого')) {
       if (!retries) toast(String(err), 5500)
@@ -884,7 +867,7 @@ async function pair(method, index = 0, ip = '', automatic = false, slot = null) 
 }
 $('#local').onsubmit = (e) => {
   e.preventDefault()
-  pair('local', 0, $('#ip').value, false, lanUI.chosen())
+  if (window.privacyUI?.validate()) pair('local', 0, $('#ip').value, false, lanUI.chosen())
 }
 $('#recall').onclick = () => pair('saved', 0, '', false, fleet.preferred(false)?.slot)
 $('#forget').onclick = async () => {

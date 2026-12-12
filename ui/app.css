@@ -1482,9 +1482,6 @@ select {
   border-radius: 18px;
   overflow-wrap: anywhere;
 }
-#service {
-  overflow: auto;
-}
 @media (max-width: 1050px) {
   #items {
     gap: 12px;

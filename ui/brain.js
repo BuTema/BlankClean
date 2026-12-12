@@ -16,11 +16,13 @@ window.brain = (() => {
     parent.append(n)
     return n
   }
+  let anchor = null,
+    progress = null
   let unit = '',
     ledger = [],
     samples = [],
     active = null,
-    lens = 'summary',
+    lens = 'activity',
     prev = null,
     drawKey = '',
     lastRead = 0,
@@ -35,6 +37,7 @@ window.brain = (() => {
       used: [21, 15, 22, 17, 14, 24][i % 6],
       mode: [3, 1, 3, 2, 1, 3][i % 6],
       job: 1,
+      visited: supports('rooms') ? [[12], [10, 12], [12, 13], [11], [10, 13], [12, 14]][i % 6] : [],
       whole: true,
       route: i === 0,
     }))
@@ -74,6 +77,7 @@ window.brain = (() => {
     const next = demo ? 'sample' + modelId() : 'unit' + (data.unit || 'default')
     if (next === unit) return
     unit = next
+    anchor = progress = null
     active = prev = latestGeo = null
     lastRead = 0
     ledger = []
@@ -143,6 +147,7 @@ window.brain = (() => {
     const { status, battery, area, time, mode, fan, water, job } = d
     const point = { at: t, status, battery, area, time, fan, water }
     const moving = [4, 16, 17].includes(status)
+    if (!moving || !d.cloud || !active) anchor = null
     if (active && (t - active.last > 4 * 3600000 || (moving && time + 15 < active.time))) closeRun(false)
     if (moving && !active && Number.isFinite(time) && Number.isFinite(area)) {
       active = {
@@ -151,6 +156,7 @@ window.brain = (() => {
         fromStart: time <= 45,
         mode,
         job: job || 0,
+        fan,
         area: 0,
         time: 0,
         used: 0,
@@ -162,6 +168,38 @@ window.brain = (() => {
         setTimeout(() => {
           if (!demo && running()) refreshMap()
         }, 400)
+    }
+    // With no map available, use two independent clocks. Ignore pauses, stale
+    // telemetry, missing areas and any gap longer than a few device polls.
+    if (
+      !active ||
+      d.cloud ||
+      !moving ||
+      job === 10 ||
+      !Number.isFinite(time) ||
+      !Number.isFinite(area) ||
+      area < 0
+    ) {
+      progress = null
+    } else {
+      if (
+        !progress ||
+        progress.run !== active.id ||
+        progress.area !== area ||
+        t - progress.at > 45000 ||
+        time < progress.time
+      ) {
+        progress = { run: active.id, area, start: t, time, fired: false }
+      } else if (!progress.fired && t - progress.start >= 180000 && time - progress.time >= 180) {
+        progress.fired = true
+        const msg = phrase(
+          'Три минуты без прироста площади. Проверьте, не застрял ли робот.',
+          'No area progress for three minutes. Check whether the robot is stuck.',
+        )
+        window.macUI?.trouble(msg)
+        toast(msg, 5500)
+      }
+      progress.at = t
     }
     if (active) {
       if (t - active.last > 95000 || active.mode !== mode) active.interrupted = true
@@ -190,15 +228,17 @@ window.brain = (() => {
     drawKey = ''
   }
   function track(scene) {
-    if (!active || !scene.path?.length) return
+    if (!active) return
     const p = scene.bot
-    if (p && latestGeo?.bot && running()) {
-      const [x, y] = latestGeo.bot
-      const here = Math.hypot(p[0] - x, p[1] - y) * scene.mm < 120
+    if (p && running() && scene.mm > 0) {
+      const t = now()
+      const here =
+        anchor && t - anchor.at < 52000 && Math.hypot(p[0] - anchor.x, p[1] - anchor.y) * scene.mm < 120
       if (here) {
         active.stillSince ??= now()
         if (now() - active.stillSince > 85000 && !active.stalled) {
           active.stalled = true
+          window.macUI?.trouble()
           active.stops++
           if (localStorage.getItem('bc.record') === 'on') {
             active.stopPoints ??= []
@@ -207,11 +247,13 @@ window.brain = (() => {
           toast(tr('Положение на карте долго не меняется. Проверьте пылесос и актуальность карты.'))
         }
       } else {
-        active.stillSince = null
+        active.stillSince = t
+        anchor = { x: p[0], y: p[1] }
         active.stalled = false
       }
-    }
-    latestGeo = scene
+      anchor.at = t
+    } else anchor = null
+    if (scene.path?.length) latestGeo = scene
   }
   function diagnose(s) {
     reset()
@@ -404,16 +446,14 @@ window.brain = (() => {
     })
     const wear = $('#wear')
     wear.replaceChildren()
-    const daily =
-      past.filter((a) => a.id > now() - 30 * day).reduce((t, r) => t + r.time, 0) /
-      3600 /
-      Math.max(1, Math.min(30, (now() - (past.at(-1)?.id || now())) / day))
+    const daily = healthUI.dailyHours(past)
     for (const [k, name] of [
       ['brush', tr('Основная щётка')],
       ['side', tr('Боковая щётка')],
       ['filter', tr('Фильтр')],
       ['mop', tr('Салфетки')],
     ]) {
+      if (!(k + 'Hours' in profile().read)) continue
       const row = line(wear, 'div', '', 'between partTime')
       const h = data[k + 'Hours']
       line(row, 'span', name)
@@ -421,10 +461,22 @@ window.brain = (() => {
         row,
         'strong',
         num(h, tr(' ч')) +
-          (h != null && past.length >= 3 && daily > 0 ? ' · ≈ ' + date(now() + (day * h) / daily) : ''),
+          (Number.isFinite(h) && h >= 0 && daily > 0 && h / daily < 3650
+            ? ' · ≈ ' + date(now() + day * Math.ceil(h / daily))
+            : ''),
       )
     }
-    line(wear, 'p', tr('Оценка по часам ресурса и частоте уборок за последние 30 дней.'), 'note')
+    line(
+      wear,
+      'p',
+      wear.children.length
+        ? tr('Оценка по часам ресурса и частоте уборок за последние 30 дней.')
+        : phrase(
+            'У этого профиля нет счётчиков ресурса в часах.',
+            'This model profile has no remaining-hour counters.',
+          ),
+      'note',
+    )
   }
   function history() {
     const list = $('#runs')
@@ -507,7 +559,16 @@ window.brain = (() => {
   function update() {
     reset()
     if (current !== 'insights') return
-    const key = [unit, lens, lastRead, online, ledger.length, diag.length, data.mode].join('/')
+    const key = [
+      unit,
+      lens,
+      lastRead,
+      online,
+      ledger.length,
+      diag.length,
+      data.mode,
+      new Date().toDateString(),
+    ].join('/')
     if (drawKey === key) return
     drawKey = key
     $('#brainSub').textContent = demo
@@ -518,9 +579,16 @@ window.brain = (() => {
     for (const b of $$('[data-lens]')) {
       const on = b.dataset.lens === lens
       b.classList.toggle('selected', on)
+      b.setAttribute('aria-pressed', String(on))
       $('#' + b.dataset.lens).hidden = !on
     }
-    ;({ summary, ledger: history, live })[lens]()
+    ;({
+      activity: () => activityUI.paint(ledger, unit),
+      health: () => healthUI.paint(ledger),
+      summary,
+      ledger: history,
+      live,
+    })[lens]()
   }
   $('#clearHistory').onclick = async () => {
     if (
@@ -543,6 +611,7 @@ window.brain = (() => {
   for (const b of $$('[data-lens]'))
     b.onclick = () => {
       lens = b.dataset.lens
+      $('#insights .scrollBody').scrollTop = 0
       drawKey = ''
       update()
     }
@@ -558,5 +627,18 @@ window.brain = (() => {
     const scene = await storeMap(unit + '.' + row.id, 'get')
     if (scene?.blocks?.length) return { scene, at: row.last || row.id, history: true }
   }
-  return { sample, update, track, diagnose, storeMap, lastPlan }
+  function routes() {
+    reset()
+    const scope = unit
+    return ledger
+      .filter((row) => row.route)
+      .slice(0, 20)
+      .map((row) => ({
+        at: row.last || row.id,
+        whole: row.whole,
+        job: row.job,
+        read: () => storeMap(scope + '.' + row.id, 'get'),
+      }))
+  }
+  return { sample, update, track, diagnose, storeMap, lastPlan, routes }
 })()

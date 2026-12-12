@@ -14,14 +14,97 @@ window.macUI = (() => {
     pref = (k) => 'bc.' + k + (k === 'away' ? '.' + (data.unit || 'demo') : ''),
     read = (k) => localStorage.getItem(pref(k)) === 'on'
   let lastRobot,
-    previous = null,
     last = '',
     intent = 0
   const message = (s) => ($('#macMsg').textContent = s)
+  const reminder = $('#binEvery')
+  const options = $('#alertOptions')
+  const activeNotices = () => !demo && online && read('alerts') && !!data.unit
+  const sendIssue = (s) => {
+    if (activeNotices()) send('notice', profile().name + ' · ' + s)
+  }
+  let lastIssue = '',
+    lastToast = '',
+    cleaning = false
+  const codeList = () =>
+    Array.isArray(data.faults) ? data.faults.filter(Number.isInteger).filter(Boolean).join(', ') : ''
+  function faultToast() {
+    const code = data.status === 15 ? codeList() || '?' : ''
+    if (code && code !== lastToast) toast(tr('Проверьте пылесос · ') + code, 5000)
+    lastToast = code
+  }
+  function trouble(message) {
+    if ($('#stuckAlerts').checked)
+      sendIssue(
+        message ||
+          phrase(
+            'Возможно, робот застрял. Положение на карте не меняется.',
+            'The robot may be stuck. Its map position has not changed.',
+          ),
+      )
+  }
+  function notify(detail) {
+    if (!activeNotices()) {
+      cleaning = false
+      lastIssue = ''
+      return
+    }
+    const issue = codeList() || (data.status === 15 ? '—' : '')
+    if (issue && issue !== lastIssue) sendIssue(tr('Проверьте пылесос · ') + issue)
+    lastIssue = issue
+    if ([4, 16, 17].includes(data.status) && data.job !== 10) cleaning = true
+    if (cleaning && [1, 2, 9].includes(data.status)) {
+      cleaning = false
+      send('notice', tr('Уборка завершена или остановлена. ') + detail)
+      const n = Number(reminder.value),
+        key = 'bc.bin.' + data.unit
+      if (n) {
+        const next = (Number(localStorage.getItem(key)) || 0) + 1
+        localStorage.setItem(key, String(next % n))
+        if (next >= n)
+          sendIssue(
+            phrase(
+              'Напоминание по числу уборок. Проверьте и при необходимости опустошите пылесборник.',
+              'Run-count reminder. Check the dustbin and empty it if needed.',
+            ),
+          )
+      }
+    }
+    const parts = []
+    for (const [key, name] of [
+      ['filter', 'Фильтр'],
+      ['brush', 'Основная щётка'],
+      ['side', 'Боковая щётка'],
+      ['mop', 'Салфетки'],
+    ]) {
+      const percent = data[key],
+        id = 'bc.service.' + data.unit + '.' + key
+      if (!Number.isFinite(percent) || percent < 0 || percent > 100) continue
+      if (percent > 10) {
+        if (localStorage.getItem(id)) localStorage.removeItem(id)
+      } else if ($('#supplyAlerts').checked && !localStorage.getItem(id)) {
+        parts.push(tr(name) + ' ' + percent + '%')
+        localStorage.setItem(id, 'seen')
+      }
+    }
+    if (parts.length) sendIssue(phrase('Остаток ресурса · ', 'Remaining life · ') + parts.join(', '))
+  }
+  for (const id of ['supplyAlerts', 'stuckAlerts']) {
+    const control = $('#' + id)
+    control.checked = localStorage.getItem(pref(id)) !== 'off'
+    control.onchange = () => localStorage.setItem(pref(id), control.checked ? 'on' : 'off')
+  }
+  options.hidden = !read('alerts')
+  reminder.value = localStorage.getItem(pref('binEvery')) || '0'
+  reminder.onchange = () => {
+    localStorage.setItem(pref('binEvery'), reminder.value)
+    for (const k of Object.keys(localStorage)) if (k.startsWith('bc.bin.')) localStorage.removeItem(k)
+  }
   function update() {
     if (lastRobot !== data.unit) {
       lastRobot = data.unit
-      previous = null
+      lastIssue = lastToast = last = ''
+      cleaning = false
       intent++
       $('#away').checked = read('away') && !demo
       send('away', $('#away').checked ? 'on' : 'off')
@@ -50,19 +133,16 @@ window.macUI = (() => {
         playing: running(),
         live: online && !demo,
       })
-      if (!demo && online && read('alerts') && previous != null && previous !== data.status) {
-        if (data.status === 15) send('notice', tr('Проверьте пылесос · ') + (data.faults || []).join(', '))
-        if ([4, 16, 17, 6, 21].includes(previous) && [1, 2, 9].includes(data.status))
-          send('notice', tr('Уборка завершена или остановлена. ') + detail)
-      }
+
       last = hash
     }
-    previous = demo || !online ? null : data.status
+    notify(detail)
   }
   function show() {
     if (dialog.open || document.querySelector('dialog[open]') || armed || busy || authBusy) return
     message('')
     dialog.showModal()
+    privacyUI.tab(false)
   }
   $('#mac').onclick = show
   $('#widget').onclick = () => send('widget')
@@ -97,6 +177,13 @@ window.macUI = (() => {
       const value = n.checked ? 'on' : 'off'
       localStorage.setItem(pref(k), value)
       if (k !== 'record') send(k, value)
+      if (k === 'alerts') {
+        options.hidden = !n.checked
+        if (!n.checked) {
+          lastIssue = ''
+          cleaning = false
+        }
+      }
       message(n.checked ? tr('Включено') : tr('Выключено'))
     }
     if (n.checked && k !== 'record') send(k, 'on')
@@ -119,6 +206,7 @@ window.macUI = (() => {
     if (payload === 'network') return lanUI.wake()
     if (payload === 'denied') {
       $('#alerts').checked = false
+      options.hidden = true
       localStorage.setItem('bc.alerts', 'off')
       message(tr('Проверьте разрешение на уведомления в macOS.'))
       return
@@ -227,5 +315,5 @@ window.macUI = (() => {
       .listen('desktop-action', (e) => action(e.payload))
       .catch(() => toast(tr('Проверьте доступ к меню Mac.')))
   update()
-  return { update }
+  return { update, trouble, faultToast }
 })()

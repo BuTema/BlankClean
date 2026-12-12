@@ -38,3 +38,18 @@ for code in ["b108gl","d109gl","e101gb","d102gl","ov81gl","ov51gl","ov31gl","ov2
     data=_aes_cbc_encrypt(zlib.compress(json.dumps(payload).encode()),key)
     assert cloud.render_full(data,did,model).png.startswith(b'\x89PNG')
 print("Synthetic grid maps and Dreame frame OK")
+
+# Count attempts even on failure. The telemetry pipe may never contain URL or request data.
+import io
+import contextlib
+from requests.exceptions import ConnectionError
+session=cloud.metered(cloud.requests.Session())
+stream=io.StringIO()
+with patch('requests.adapters.HTTPAdapter.send', side_effect=ConnectionError), contextlib.redirect_stderr(stream):
+    for url in ('https://example.invalid/fixture?value=private','http://example.invalid/other'):
+        try:
+            session.get(url,timeout=1)
+        except ConnectionError:
+            pass
+assert stream.getvalue()=='BC_REQUEST\nBC_REQUEST\n'
+print('PASS · offline HTTP request count and privacy')

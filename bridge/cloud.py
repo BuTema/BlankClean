@@ -14,6 +14,19 @@ REGIONS = {"ru", "de", "sg", "tw", "us", "i2"}
 logging.disable(logging.CRITICAL)
 
 
+class Meter(requests.adapters.HTTPAdapter):
+    """Emit one constant marker per HTTP attempt, without headers or URL."""
+    def send(self, request, **kwargs):
+        print("BC_REQUEST", file=sys.stderr, flush=True)
+        return super().send(request, **kwargs)
+
+
+def metered(session):
+    for scheme in ("https://", "http://"):
+        session.mount(scheme, Meter())
+    return session
+
+
 def output(**result):
     print(json.dumps(result, ensure_ascii=True), flush=True)
 
@@ -105,7 +118,7 @@ def fetch(c, req):
     url = c.get_map_url(req["region"],req["object"])
     if not url or urlparse(url).scheme != "https":
         return output(error="Нет ссылки на карту. Проверьте, что карта сохранена в Xiaomi Home.")
-    with requests.get(url,timeout=12,stream=True,allow_redirects=False) as response:
+    with metered(requests.Session()) as download, download.get(url,timeout=12,stream=True,allow_redirects=False) as response:
         if response.status_code != 200:
             return output(error="Карта пока недоступна в Xiaomi Home.")
         data = response.raw.read(16 * 1024 * 1024, decode_content=True)
@@ -119,6 +132,7 @@ def main():
     if req.get("region") not in REGIONS:
         return output(error="Проверьте регион Xiaomi Home.")
     connector=_XiaomiCloudConnector()
+    metered(connector._session)
     try:
         if req.get("op") == "login":
             pair(connector,req["region"])

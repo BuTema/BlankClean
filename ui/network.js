@@ -27,7 +27,7 @@ const lanUI = (() => {
       ? tr('Проверяю домашнюю сеть')
       : error ||
         (count
-          ? tr('Локальное подключение без Xiaomi Cloud')
+          ? tr('Выберите робота для настройки')
           : tr('Проверьте Wi-Fi робота и доступ приложения к локальной сети.'))
     const list = $('#nearbyList')
     list.replaceChildren()
@@ -42,7 +42,7 @@ const lanUI = (() => {
       b.className = 'foundBot'
       b.dataset.unit = entry.unit
       b.innerHTML =
-        icon('robot-vacuum') +
+        (name ? '<img src="vacuum.svg" alt="">' : icon('robot-vacuum')) +
         '<span><strong></strong><small></small></span><em></em>' +
         icon('chevron-right')
       b.querySelector('strong').textContent = name || tr('Устройство miIO')
@@ -65,18 +65,20 @@ const lanUI = (() => {
         changeTab('local')
         choice = entry
         $('#ip').value = entry.ip
-        $('#tokenHelp').textContent =
-          (name || tr('Устройство miIO')) +
-          tr(' · Адрес уже заполнен. Введите токен, чтобы проверить модель и подключиться без Xiaomi Home.')
-        $('#token').focus()
+        $('#chosenRobot').hidden = false
+        $('#chosenRobot strong').textContent = name || tr('Устройство miIO')
+        $('#chosenRobot small').textContent = entry.ip
+        $('#tokenHelp').textContent = window.privacyUI?.blocked
+          ? tr('Для локального подключения введите токен miIO владельца.')
+          : tr('Вход по QR получит ключ у Xiaomi. Для подключения без облака введите токен ниже.')
+        if (window.privacyUI?.blocked) $('#token').focus()
+        else $('#cardQR').focus()
       }
       list.append(b)
     }
-    $('#localNote').textContent = count
-      ? tr('Модель проверяется при подключении. Для нового устройства один раз понадобится токен miIO.')
-      : tr(
-          'Если робот не отвечает на поиск, укажите его адрес и токен miIO вручную. Вход в Xiaomi Home не обязателен.',
-        )
+    $('#localNote').textContent = window.privacyUI?.blocked
+      ? tr('Для локального подключения введите токен miIO владельца.')
+      : tr('Не знаете токен? Войдите по QR-коду и выберите робота из списка Xiaomi Home.')
   }
   function search(force = false) {
     if (force) response('')
@@ -104,12 +106,17 @@ const lanUI = (() => {
         searchTask = null
         renderSearch()
         paint()
+        if (demo && !fleet.bots.size && !document.querySelector('dialog[open]') && !authBusy && hits.length) {
+          window.privacyUI?.suggest(hits)
+        }
       })
     renderSearch()
     return searchTask
   }
   function resetChoice() {
     choice = null
+    $('#chosenRobot').hidden = true
+    $('#localCheck').textContent = ''
     $('#token').value = ''
     $('#tokenHelp').textContent = tr(
       'Укажите локальный адрес и токен miIO. Управление и диагностика работают без входа в Xiaomi Home.',
@@ -141,7 +148,7 @@ const lanUI = (() => {
     $('#loginInfo').textContent = savedLogin
       ? tr('При смене адреса BlankClean сам найдёт робота в домашней сети.')
       : tr('Для автовхода сохраните подключение в Связке ключей.')
-    $('#mapSwitch').hidden = !data.hasCloud || !profile().map
+    $('#mapSwitch').hidden = !!window.privacyUI?.blocked || !data.hasCloud || !profile().map
     $('#mapAccess').checked = !!data.cloud
     $('#cloudInfo').textContent = data.cloud
       ? tr('Карта загружается через Xiaomi Home. Команды идут напрямую по Wi-Fi.')
@@ -154,7 +161,7 @@ const lanUI = (() => {
     } catch {}
   }
   async function restoreMap(d, method) {
-    if (!d.hasCloud || !models[d.model]?.map) return
+    if (window.privacyUI?.blocked || !d.hasCloud || !models[d.model]?.map) return
     if (method === 'qr') {
       saveMap(d)
       return
@@ -173,9 +180,12 @@ const lanUI = (() => {
   }
   function localMap() {
     if (!profile().map) return
+    $('#loadMap').hidden = !!window.privacyUI?.blocked
     mapMessage(
       (data.rooms?.length && supports('rooms') ? tr('Комнаты доступны по Wi-Fi. ') : '') +
-        tr('Откройте план с Mac или загрузите актуальную карту из Xiaomi Home.'),
+        (window.privacyUI?.blocked
+          ? tr('Включён режим «Только локальная сеть».')
+          : tr('Откройте план с Mac или загрузите актуальную карту из Xiaomi Home.')),
     )
     $('#loadMap').textContent = data.hasCloud ? tr('Настроить Xiaomi Home') : tr('Войти в Xiaomi Home')
   }
@@ -287,6 +297,7 @@ const lanUI = (() => {
     $('#rescan').onclick = () => search(true)
     $('#ip').oninput = () => {
       if (choice && choice.ip !== $('#ip').value.trim()) resetChoice()
+      if ($('#token').value) window.privacyUI?.validate()
     }
     window.addEventListener('online', wake)
     if (window.__TAURI__?.core && fleet.bots.size === 0) search()

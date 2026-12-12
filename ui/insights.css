@@ -1,0 +1,562 @@
+@media (max-width: 1115px) {
+  .shortcuts button {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 990px) {
+  .shortcuts .ico {
+    display: none;
+  }
+}
+#compat {
+  width: 580px;
+  max-height: calc(100vh - 42px);
+}
+#compat[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#compatHead {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 5px 0;
+}
+#compatHead > span {
+  display: grid;
+  place-items: center;
+  background: var(--select);
+  color: var(--accent);
+  border-radius: 16px;
+  width: 48px;
+  height: 48px;
+}
+#compatHead .ico {
+  width: 26px;
+  height: 26px;
+}
+#compatHead h3 {
+  font-size: 17px;
+}
+#compatHead p,
+#compat #capNote {
+  margin: 2px 0;
+}
+#compatHead b {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 13px;
+}
+#compatTabs {
+  margin: 0;
+  flex-shrink: 0;
+}
+#capList {
+  overflow: auto;
+  max-height: min(46vh, 396px);
+  padding-right: 5px;
+  scrollbar-width: thin;
+}
+.capRow {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 1.8fr;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 1px;
+  line-height: 1.55;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.capRow span {
+  font-weight: 550;
+}
+.capRow b {
+  font-weight: 450;
+  text-align: right;
+  color: var(--off);
+}
+.capRow .available {
+  color: var(--ok);
+}
+.capRow .pending {
+  color: var(--warn);
+}
+.capRow .listed {
+  color: var(--accent);
+}
+#compat #capNote {
+  font-size: 12px;
+  line-height: 1.45;
+}
+#health {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+#health > .between {
+  grid-column: 1/-1;
+  padding: 3px 4px;
+}
+#health > .between > div {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+#healthName {
+  margin: 4px 0 0;
+}
+#healthProfile {
+  padding: 0 15px;
+  min-height: 34px;
+  background: var(--glass);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  border-radius: 20px;
+}
+#healthHero {
+  display: flex;
+  gap: clamp(16px, 2vw, 30px);
+  align-items: center;
+  background: radial-gradient(ellipse at 10% 110%, #28c89516, transparent 58%), var(--glass);
+}
+#lifeDial {
+  border-radius: 50%;
+  width: clamp(120px, 15vw, 194px);
+  aspect-ratio: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: conic-gradient(var(--glow) var(--arc), var(--block) 0);
+}
+#lifeDial > div {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: var(--panel);
+  position: absolute;
+  inset: clamp(9px, 1vw, 14px);
+  border-radius: 50%;
+}
+#lifeDial strong {
+  font-size: clamp(23px, 2.4vw, 36px);
+  letter-spacing: -0.05em;
+}
+#lifeDial span {
+  font-size: 11px;
+  color: var(--off);
+}
+#healthText h2 {
+  font-size: clamp(18px, 1.8vw, 23px);
+}
+#healthText p {
+  font-size: 15px;
+  margin: 6px 0;
+}
+#healthText small {
+  font-size: 12px;
+  color: var(--off);
+  line-height: 1.45;
+}
+#health #items {
+  grid-column: 1/-1;
+  gap: 15px;
+  margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(21%, 250px), 1fr));
+}
+#health .part {
+  border-radius: 22px;
+  gap: 14px;
+  padding: 20px;
+  align-items: flex-start;
+  flex-direction: column;
+  min-height: 0;
+}
+#health .part p {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+#health .part h3 {
+  font-size: 14px;
+}
+#health .part strong {
+  display: inline-block;
+  font-size: 26px;
+}
+#health .part small {
+  font-size: 13px;
+  margin-left: 10px;
+  color: var(--off);
+}
+#health .ring {
+  width: clamp(48px, 7.8vh, 73px);
+  background: conic-gradient(var(--color) var(--pct), var(--block) 0);
+}
+#health .ring .ico {
+  color: var(--color);
+}
+#batteryCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 15px;
+}
+#batteryCard h3 {
+  font-size: 17px;
+}
+#batteryCard span {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ok);
+}
+#batteryCard p {
+  margin: 0;
+}
+#energyMeter {
+  height: 8px;
+  border-radius: 10px;
+  background: linear-gradient(to right, var(--ok) var(--charge), var(--block) 0);
+}
+#batteryTrend {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  height: clamp(45px, 10vh, 90px);
+  padding-top: 12px;
+}
+#batteryTrend div {
+  flex: 1;
+  background: linear-gradient(180deg, var(--accent), var(--blue));
+  border-radius: 5px;
+  opacity: 0.5;
+}
+#batteryTrend div:nth-last-child(-n + 3) {
+  opacity: 1;
+}
+#health #device {
+  margin: 0 3px;
+  grid-column: 1/-1;
+  background: none;
+  backdrop-filter: none;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  font-size: 12px;
+}
+@media (max-height: 745px) {
+  #health,
+  #health #items {
+    gap: 10px;
+  }
+  #health .part {
+    padding: 15px;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  #health #lifeDial {
+    width: 128px;
+  }
+  #batteryCard {
+    gap: 10px;
+  }
+  #health .part small {
+    font-size: 12px;
+    margin-left: 5px;
+  }
+  #health .part strong {
+    font-size: 22px;
+  }
+  #health .part h3 {
+    font-size: 13px;
+  }
+  #health .part p {
+    font-size: 11px;
+  }
+}
+@media (max-width: 1020px) {
+  #health .part {
+    padding: 12px;
+    gap: 8px;
+  }
+  #health .ring {
+    width: 44px;
+  }
+  #healthHero {
+    gap: 15px;
+  }
+  #health #lifeDial {
+    max-width: 134px;
+  }
+  #brainNav button {
+    padding-inline: 11px;
+  }
+}
+#activity {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+#activity .ico {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+#activity h2 {
+  letter-spacing: -0.03em;
+}
+#weekly,
+#calendar {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(290px, 41vh, 395px);
+}
+#weekRange {
+  margin: 4px 0 0;
+}
+#goalFlex {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 3vw, 60px);
+  flex: 1;
+  padding: 10px 0 0;
+}
+#goalRings {
+  width: 46%;
+  max-width: clamp(210px, 29vh, 312px);
+}
+#goalRings svg {
+  width: 100%;
+  height: auto;
+  margin: 0;
+  display: block;
+}
+#goalsKey {
+  display: grid;
+  gap: clamp(10px, 2vh, 20px);
+}
+#goalsKey span,
+#periodStats span,
+#yearStats span {
+  display: block;
+  color: var(--off);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+#goalsKey span:before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 7px;
+  background: var(--tone);
+}
+#goalsKey strong {
+  display: block;
+  font-size: clamp(21px, 2vw, 29px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+#goalsKey small {
+  font-size: 0.64em;
+  color: var(--off);
+  font-weight: 450;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+#activity .between button:not(#reportBtn) {
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  border-radius: 50%;
+  padding: 0;
+}
+#calendar .between div {
+  display: flex;
+  gap: 7px;
+}
+#monthLabel:first-letter {
+  text-transform: uppercase;
+}
+#dayGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-content: space-evenly;
+  gap: 3px 8px;
+  flex: 1;
+  margin: 7px 0;
+}
+#dayGrid span {
+  text-align: center;
+  color: var(--off);
+  font-size: 12px;
+}
+#dayGrid button {
+  min-height: clamp(25px, 3.8vh, 38px);
+  font-size: 13px;
+  background: transparent;
+  border-radius: 12px;
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+#dayGrid button.dayActive {
+  background: rgba(47, 145, 250, var(--power));
+}
+#dayGrid button:hover:enabled {
+  background-color: var(--hover);
+}
+#dayGrid button[aria-current] {
+  color: var(--accent);
+  font-weight: 700;
+}
+#dayGrid button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+#dayInfo {
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  margin: 3px 0 0;
+}
+#monthCard {
+  grid-column: 1/-1;
+}
+#reportBtn {
+  color: var(--accent);
+  font-size: 13px;
+  background: var(--select);
+}
+#periodStats,
+#yearStats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 14px 0 0;
+  gap: 8px;
+}
+#periodStats strong {
+  font-size: clamp(23px, 2.4vw, 36px);
+  letter-spacing: -0.04em;
+  font-weight: 550;
+  display: block;
+  line-height: 1.35;
+}
+#yearStats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+#yearStats strong {
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 550;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#historyHint {
+  font-size: 12px;
+  margin: 10px 0 0;
+}
+#goalForm label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+#goalForm input {
+  width: 94px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+#monthReport {
+  width: min(475px, calc(80vh - 146px));
+  min-width: 355px;
+}
+#monthReport canvas {
+  display: block;
+  width: 100%;
+  margin-top: 15px;
+  border-radius: 18px;
+}
+#saveHint {
+  font-size: 12px;
+  margin: 10px 0 3px;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 710px) {
+  #activity {
+    gap: 9px;
+  }
+  #goalRings {
+    max-width: 180px;
+  }
+  #weekly,
+  #calendar {
+    min-height: 240px;
+  }
+  #dayGrid button {
+    min-height: 22px;
+  }
+  #periodStats,
+  #yearStats {
+    margin-top: 8px;
+  }
+  #yearStats {
+    padding-top: 7px;
+  }
+  #historyHint {
+    margin-top: 6px;
+  }
+  #dayInfo {
+    padding-top: 6px;
+  }
+  #goalFlex {
+    padding: 0;
+  }
+  #activity .between button:not(#reportBtn) {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+#healthText h2 {
+  line-height: 1.26;
+  overflow-wrap: anywhere;
+}
+#healthText p {
+  overflow-wrap: anywhere;
+}
+#health .part p {
+  font-variant-numeric: tabular-nums;
+}
+#goalsKey strong {
+  overflow-wrap: anywhere;
+}
+#goalsKey small {
+  white-space: normal;
+}
+#activity #yearStats > div {
+  min-width: 0;
+}
+#capList:has(.capRow[data-key]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+}
+.capRow[data-key] {
+  grid-template-columns: 1.5fr 1fr;
+  gap: 6px;
+  line-height: 1.3;
+}
+.capRow[data-key] b {
+  font-size: 12px;
+}
+#healthText small,
+#healthText p {
+  display: block;
+}

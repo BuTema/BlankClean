@@ -418,7 +418,7 @@ const engineering = (() => {
   $('#report').onclick = () => {
     if (!snapshot) return
     const report = {
-      application: 'BlankClean 1.0.0',
+      application: document.title,
       source: demo ? 'simulation' : 'device',
       lastReadFailed: !!lastError || !online,
       ...snapshot,

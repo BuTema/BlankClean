@@ -17,8 +17,21 @@ const offline = (() => {
       hour: '2-digit',
       minute: '2-digit',
     })
-  function geometry({ width, height, mm, blocks, walls, restricted, dry, dock }) {
-    return { width, height, mm, blocks, walls, restricted, dry, dock, offline: true, path: [], zones: [] }
+  function geometry({ width, height, mm, blocks, walls, restricted, dry, dock, bounds }) {
+    return {
+      width,
+      height,
+      mm,
+      blocks,
+      walls,
+      restricted,
+      dry,
+      dock,
+      bounds,
+      offline: true,
+      path: [],
+      zones: [],
+    }
   }
   // Rasterise the same static floor geometry for the flat view, without old robot markers.
   function flat({ width, height, blocks }) {
@@ -107,7 +120,7 @@ const offline = (() => {
         ? tr('Чтобы видеть копию без облака, выключите «Карта из Xiaomi Home» в настройках подключения. ')
         : tr('Подойдёт скриншот карты в PNG, JPEG или WebP до 10 МБ. ')) +
       tr('План хранится на этом Mac. Он не обновляется, выделение зон отключено.')
-    $('#planCloud').hidden = !visible || !!currentMap
+    $('#planCloud').hidden = !!window.privacyUI?.blocked || !visible || !!currentMap
     $('#planCloud').textContent = data.cloud
       ? tr('Обновить из Xiaomi Home')
       : data.hasCloud
@@ -132,13 +145,20 @@ const offline = (() => {
           plan ? tr('Заменить копию?') : tr('Удалить копию с Mac?'),
           tr('План этого робота в BlankClean будет ') +
             (plan ? tr('заменён.') : tr('удалён.')) +
-            tr(' Исходный файл и карта в Xiaomi Home сохранятся.'),
+            tr(' Исходный файл и карта в Xiaomi Home сохранятся.') +
+            (!plan
+              ? phrase(
+                  ' Привязанные метки и мебель этого плана будут удалены.',
+                  ' Pins and furniture linked to this plan will be deleted.',
+                )
+              : ''),
         ))
       )
         return
       if (id !== generation) return
       await brain.storeMap(key(), plan ? 'put' : 'delete', plan)
       if (id !== generation) return
+      if (saved && !plan) window.coverageUI?.erase(saved)
       saved = plan
       if (!currentMap) show(plan)
       $('#mapOptions').close()
@@ -208,6 +228,12 @@ const offline = (() => {
     live,
     clearHistory() {
       if (visible?.history) show(null)
+    },
+    get savedPlan() {
+      return !!saved
+    },
+    get shown() {
+      return visible
     },
     get active() {
       return !!visible

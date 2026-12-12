@@ -3,8 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>BlankClean 1.0.0</title>
+    <title>BlankClean v1.1</title>
     <script defer src="english.js"></script>
+    <script defer src="edition.js"></script>
+    <script defer src="insights.en.js"></script>
     <script defer src="language.js"></script>
     <script defer src="platform.js"></script>
     <script defer src="icons.js"></script>
@@ -27,7 +29,15 @@
     <script defer src="engineering.js"></script>
     <script defer src="brain.js"></script>
     <script defer src="controls.js"></script>
+    <script defer src="privacy.js"></script>
+    <script defer src="coverage.js"></script>
     <script defer src="desktop.js"></script>
+    <link rel="stylesheet" href="edition.css" />
+    <script defer src="compat.js"></script>
+    <script defer src="health.js"></script>
+    <script defer src="activity.js"></script>
+    <script defer src="report.js"></script>
+    <link rel="stylesheet" href="insights.css" />
   </head>
   <body>
     <header data-tauri-drag-region>
@@ -38,8 +48,7 @@
       <nav id="nav" class="seg" aria-label="Разделы">
         <button data-page="overview"><i>robot-vacuum</i>Обзор</button>
         <button data-page="map"><i>map</i>Карта</button
-        ><button data-page="remote"><i>gamepad-2</i>Пульт</button
-        ><button data-page="service"><i>wrench</i>Ресурс</button>
+        ><button data-page="remote"><i>gamepad-2</i>Пульт</button>
         <button data-page="insights"><i>chart-no-axes-combined</i>Аналитика</button
         ><button data-page="engineering" title="Инженерный режим"><i>cpu</i>Диагностика</button>
       </nav>
@@ -49,6 +58,52 @@
         ><span id="badge">Демо</span><button id="connect"><i>wifi</i><span>Подключить</span></button>
       </div>
     </header>
+    <dialog id="goalEditor">
+      <form id="goalForm">
+        <div class="modalTitle">
+          <h2>Цели на неделю</h2>
+          <button class="dismiss" type="button" aria-label="Закрыть"><i>x</i></button>
+        </div>
+        <label>Уборок за неделю<input id="goalCount" type="number" min="1" max="99" required /></label>
+        <label>Площадь за неделю, м²<input id="goalArea" type="number" min="1" max="50000" required /></label>
+        <label>Время за неделю, мин<input id="goalTime" type="number" min="1" max="10080" required /></label>
+        <label
+          >Скорость ручной уборки, м²/ч<input id="manualRate" type="number" min="1" max="1000" required
+        /></label>
+        <p id="rateHint"></p>
+        <button type="submit" class="primary">Сохранить</button>
+      </form>
+    </dialog>
+    <dialog id="monthReport">
+      <div class="modalTitle">
+        <h2>Отчёт за месяц</h2>
+        <button class="dismiss" aria-label="Закрыть"><i>x</i></button>
+      </div>
+      <canvas id="reportImage" width="1080" height="1350"></canvas>
+      <p id="saveHint" role="status"></p>
+      <button id="saveMonth" class="primary"><i>file-down</i>Сохранить PNG</button>
+    </dialog>
+    <dialog id="compat">
+      <div class="modalTitle">
+        <h2>Возможности робота</h2>
+        <button class="dismiss" aria-label="Закрыть"><i>x</i></button>
+      </div>
+      <div id="compatHead">
+        <span><i>robot-vacuum</i></span>
+        <div>
+          <h3></h3>
+          <p></p>
+        </div>
+        <b></b>
+      </div>
+      <div class="seg" id="compatTabs">
+        <button data-cap="control">Управление</button>
+        <button data-cap="read">Показания</button>
+        <button data-cap="map">Карта и облако</button>
+      </div>
+      <div id="capList"></div>
+      <p class="note" id="capNote"></p>
+    </dialog>
     <dialog id="reportView">
       <div class="modalTitle">
         <h2>Диагностический отчёт</h2>
@@ -62,6 +117,11 @@
       <button id="copyReport" class="primary"><i>clipboard-copy</i>Скопировать JSON</button>
       <p id="copied" role="status"></p>
     </dialog>
+    <button id="nearbyCard" hidden>
+      <img src="vacuum.svg" alt="" /><span
+        ><small>Найдено в домашней сети</small><strong></strong><em></em></span
+      ><i>chevron-right</i>
+    </button>
     <main>
       <section id="space">
         <div id="overview" class="page">
@@ -80,6 +140,7 @@
           <div class="shortcuts">
             <button id="myBots"><i>grid-2x2</i>Мои роботы</button>
             <button id="partsBtn" title="Посмотреть устройство и датчики"><i>scan</i>Устройство</button>
+            <button id="featuresBtn"><i>list-checks</i>Возможности</button>
             <button id="quickMap" title="Открыть карту"><i>map</i>Карта уборки</button>
           </div>
           <div id="stats"></div>
@@ -122,6 +183,9 @@
               <button data-zoom="out" title="Отдалить"><i>minus</i></button
               ><button data-zoom="reset" title="Вернуть центр" id="scale">100%</button
               ><button data-zoom="in" title="Приблизить"><i>plus</i></button>
+            </div>
+            <div class="cluster" id="labButton" hidden>
+              <button id="roomLab"><i>chart-area</i>Разбор карты</button>
             </div>
             <div id="planTools" class="cluster" hidden>
               <button id="managePlan"><i>map</i>План на Mac</button>
@@ -166,12 +230,6 @@
             </p>
           </div>
         </div>
-        <div class="page" id="service" hidden>
-          <h1>Ресурс расходников</h1>
-          <p>Остаток по счётчикам пылесоса</p>
-          <div id="items"></div>
-          <div id="device"></div>
-        </div>
         <div class="page" hidden id="insights">
           <div class="between">
             <div>
@@ -179,12 +237,81 @@
               <p id="brainSub"></p>
             </div>
             <div class="seg" id="brainNav">
-              <button data-lens="summary" class="selected">Сводка</button
-              ><button data-lens="ledger">История</button><button data-lens="live">Графики</button>
+              <button data-lens="activity" class="selected">Активность</button>
+              <button data-lens="health">Здоровье</button>
+              <button data-lens="summary">Сводка</button><button data-lens="ledger">История</button
+              ><button data-lens="live">Графики</button>
             </div>
           </div>
           <div class="scrollBody">
-            <section id="summary">
+            <section id="activity">
+              <div id="weekly" class="tile">
+                <div class="between">
+                  <div>
+                    <h2>Цели на неделю</h2>
+                    <p id="weekRange"></p>
+                  </div>
+                  <button id="editGoals" title="Изменить цели" aria-label="Изменить цели">
+                    <i>sliders-horizontal</i>
+                  </button>
+                </div>
+                <div id="goalFlex">
+                  <div id="goalRings"></div>
+                  <div id="goalsKey"></div>
+                </div>
+              </div>
+              <div id="calendar" class="tile">
+                <div class="between">
+                  <h2 id="monthLabel"></h2>
+                  <div>
+                    <button id="prevMonth" aria-label="Предыдущий месяц"><i>arrow-left</i></button>
+                    <button id="nextMonth" aria-label="Следующий месяц"><i>arrow-right</i></button>
+                  </div>
+                </div>
+                <div id="dayGrid"></div>
+                <p id="dayInfo" aria-live="polite"></p>
+              </div>
+              <div id="monthCard" class="tile">
+                <div class="between">
+                  <h2 id="monthTitle"></h2>
+                  <button id="reportBtn"><i>file-down</i>Отчёт за месяц</button>
+                </div>
+                <div id="periodStats"></div>
+                <div id="yearStats"></div>
+                <p id="historyHint"></p>
+              </div>
+            </section>
+            <section id="health" hidden>
+              <div class="between">
+                <div>
+                  <h2>Паспорт здоровья</h2>
+                  <p id="healthName"></p>
+                </div>
+                <button id="healthProfile"><i>list-checks</i>Возможности</button>
+              </div>
+              <div id="healthHero" class="tile">
+                <div id="lifeDial">
+                  <div><strong></strong><span>Расходники</span></div>
+                </div>
+                <div id="healthText">
+                  <h2></h2>
+                  <p></p>
+                  <small></small>
+                </div>
+              </div>
+              <div id="batteryCard" class="tile">
+                <div class="between">
+                  <h3></h3>
+                  <span></span>
+                </div>
+                <div id="energyMeter"></div>
+                <div id="batteryTrend"></div>
+                <p></p>
+              </div>
+              <div id="items"></div>
+              <div id="device"></div>
+            </section>
+            <section id="summary" hidden>
               <div class="scoreRow" id="scores"></div>
               <div class="insGrid">
                 <div class="tile" id="analysis">
@@ -397,48 +524,165 @@
       </section>
       <p id="settingsResult" role="status"></p>
     </dialog>
+    <dialog id="lab">
+      <div class="modalTitle">
+        <h2>Разбор карты</h2>
+        <button class="dismiss" aria-label="Закрыть"><i>x</i></button>
+      </div>
+      <div class="seg" id="labTabs">
+        <button data-lab="heat">Проходы</button><button data-lab="miss">Пробелы</button>
+        <button data-lab="compare">Сравнение</button><button data-lab="edit">Мой план</button>
+      </div>
+      <div id="labGrid">
+        <div id="labStage">
+          <div id="labTop">
+            <span id="labSource"></span
+            ><select id="labPeriod" aria-label="Период">
+              <option value="7">7 дней</option>
+              <option value="30" selected>30 дней</option>
+              <option value="0">Все записи</option>
+            </select>
+          </div>
+          <div id="labCanvasBox">
+            <canvas id="labCanvas" width="1300" height="920" aria-label="План квартиры"></canvas>
+          </div>
+          <div id="labKey"></div>
+        </div>
+        <section id="labSidebar">
+          <div id="labMetrics">
+            <h3 id="labTitle"></h3>
+            <div id="labCompare" hidden>
+              <label
+                ><span>A</span
+                ><select id="runA"></select></label
+              ><label
+                ><span>B</span
+                ><select id="runB"></select
+              ></label>
+            </div>
+            <div id="labRows"></div>
+          </div>
+          <div id="labEditor" hidden>
+            <h3>Мебель</h3>
+            <div id="labItems"></div>
+            <h3>Привязать комнату</h3>
+            <select id="labRoom" aria-label="Комната"></select>
+            <button id="addPin">Поставить метку</button>
+            <div id="editActions">
+              <button id="turnItem"><i>rotate-cw</i>Повернуть</button
+              ><button id="delItem"><i>trash-2</i>Удалить</button>
+            </div>
+            <button id="clearItems">Очистить метки и мебель</button>
+          </div>
+          <p class="note" id="labNote"></p>
+          <button id="useRooms" class="primary" hidden></button>
+        </section>
+      </div>
+      <div id="labFoot"></div>
+    </dialog>
     <dialog id="macPanel" class="wide">
       <div class="modalTitle">
         <h2>BlankClean на Mac</h2>
         <button class="dismiss" aria-label="Закрыть"><i>x</i></button>
       </div>
-      <div id="languageBar">
-        <label for="language">Язык интерфейса</label>
-        <select id="language" lang="en" aria-label="Language / Язык">
-          <option value="ru" lang="ru">Русский</option>
-          <option value="en">English</option>
-        </select>
+      <div class="seg" id="settingsTabs">
+        <button id="generalTab" class="selected" aria-pressed="true" aria-controls="generalPane">
+          <i>settings-2</i>Основные
+        </button>
+        <button id="privacyTab" aria-pressed="false" aria-controls="privacyPane">
+          <i>shield-check</i>Конфиденциальность
+        </button>
       </div>
-      <p id="languageResult" role="status" hidden></p>
-      <p>Меню с круглым значком работает, пока приложение открыто. Окно можно свернуть.</p>
-      <div class="dialogButtons">
-        <button id="widget"><i>panels-top-left</i>Мини-виджет</button
-        ><button id="voice"><i>mic</i>Голосовая команда</button>
-      </div>
-      <p class="note" id="voiceInfo">
-        Скажите «Начать уборку», «Пауза», «На базу» или «Карта». Распознавание на Mac длится до пяти секунд.
-      </p>
-      <label class="switch"
-        ><span>Уведомления о завершении и ошибках</span><input id="alerts" type="checkbox"
-      /></label>
-      <label class="switch"
-        ><span>Хранить маршруты на этом Mac</span><input id="recordMaps" type="checkbox"
-      /></label>
-      <p class="note">При включении сохраняются карты последних 20 сеансов. Их можно удалить в истории.</p>
-      <label class="switch"><span>Уборка при уходе из дома</span><input id="away" type="checkbox" /></label>
-      <details>
-        <summary>Как передать сигнал с iPhone</summary>
-        <p>
-          В «Командах» на iPhone создайте личную автоматизацию «Уход» для домашнего адреса. Сохраните текст
-          AWAY в iCloud Drive → Shortcuts → BlankClean.txt с заменой файла. Включите немедленный запуск в
-          автоматизации.
+      <section id="generalPane">
+        <div id="languageBar">
+          <label for="language">Язык интерфейса</label>
+          <select id="language" lang="en" aria-label="Language / Язык">
+            <option value="ru" lang="ru">Русский</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <p id="languageResult" role="status" hidden></p>
+        <p>Меню с круглым значком работает, пока приложение открыто. Окно можно свернуть.</p>
+        <div class="dialogButtons">
+          <button id="widget"><i>panels-top-left</i>Мини-виджет</button
+          ><button id="voice"><i>mic</i>Голосовая команда</button>
+        </div>
+        <p class="note" id="voiceInfo">
+          Скажите «Начать уборку», «Пауза», «На базу» или «Карта». Распознавание на Mac длится до пяти секунд.
         </p>
-        <p>
-          При новом сигнале Mac должен быть включён, пылесос подключён и находиться на базе. Приложение
-          запустит уборку всей квартиры с текущими настройками. Любой, кто может записать этот файл, сможет
-          подать сигнал. Устаревшие сигналы не выполняются.
+        <label class="switch"
+          ><span>Уведомления о завершении и ошибках</span><input id="alerts" type="checkbox"
+        /></label>
+        <div id="alertOptions" hidden>
+          <label><span>Возможное застревание</span><input id="stuckAlerts" type="checkbox" checked /></label>
+          <label
+            ><span>Ресурс расходников до 10%</span><input id="supplyAlerts" type="checkbox" checked
+          /></label>
+          <label
+            ><span>Проверять пылесборник</span
+            ><select id="binEvery">
+              <option value="0">Выкл.</option>
+              <option value="1">После каждой уборки</option>
+              <option value="3">Через 3 уборки</option>
+              <option value="5">Через 5 уборок</option>
+              <option value="10">Через 10 уборок</option>
+            </select></label
+          >
+          <p class="note">
+            Проверяем движение по карте, без неё — прирост площади за 3 минуты. О контейнере напоминаем по
+            числу уборок, которые видело приложение. Датчик заполнения не используется.
+          </p>
+        </div>
+        <label class="switch"
+          ><span>Хранить маршруты на этом Mac</span><input id="recordMaps" type="checkbox"
+        /></label>
+        <p class="note">При включении сохраняются карты последних 20 сеансов. Их можно удалить в истории.</p>
+        <label class="switch"><span>Уборка при уходе из дома</span><input id="away" type="checkbox" /></label>
+        <details>
+          <summary>Как передать сигнал с iPhone</summary>
+          <p>
+            В «Командах» на iPhone создайте личную автоматизацию «Уход» для домашнего адреса. Сохраните текст
+            AWAY в iCloud Drive → Shortcuts → BlankClean.txt с заменой файла. Включите немедленный запуск в
+            автоматизации.
+          </p>
+          <p>
+            При новом сигнале Mac должен быть включён, пылесос подключён и находиться на базе. Приложение
+            запустит уборку всей квартиры с текущими настройками. Любой, кто может записать этот файл, сможет
+            подать сигнал. Устаревшие сигналы не выполняются.
+          </p>
+        </details>
+      </section>
+      <section id="privacyPane" hidden>
+        <div class="privacyHero">
+          <div class="radioIcon"><i>shield-check</i></div>
+          <div>
+            <h3 id="privacyTitle"></h3>
+            <p id="privacyLead"></p>
+          </div>
+        </div>
+        <label class="switch" id="privacyToggle">
+          <span>Только локальная сеть</span><input type="checkbox" id="localOnly" role="switch" disabled />
+        </label>
+        <p class="note">
+          Блокирует вход и запросы карт Xiaomi Home для всех роботов в BlankClean. Настройки самих пылесосов
+          не меняются.
         </p>
-      </details>
+        <div class="privacyRows">
+          <div><i>wifi</i><span>Управление</span><b id="privacyLink"></b></div>
+          <div><i>cloud</i><span>Карта из Xiaomi Home</span><b id="privacyMap"></b></div>
+          <div><i>hard-drive</i><span>Локальный план</span><b id="privacyPlan"></b></div>
+          <div><i>history</i><span>Запись маршрутов</span><b id="privacyRoutes"></b></div>
+          <div><i>key-round</i><span>Сохранённый вход</span><b id="privacyKey"></b></div>
+        </div>
+        <div class="privacyCount">
+          <div><strong>Облачные запросы</strong><small id="requestSplit"></small></div>
+          <b id="requestCount">—</b>
+        </div>
+        <p class="note">
+          С начала работы приложения. Считаем обращения модуля Xiaomi Home, включая неудачные попытки. Адреса
+          и содержимое запросов не записываем.
+        </p>
+      </section>
       <p id="macMsg" role="status"></p>
     </dialog>
     <dialog id="partsDialog" aria-label="Устройство S40 Pro">
@@ -558,8 +802,8 @@
       <div id="pairing">
         <div id="tabs" class="seg">
           <button data-tab="nearby"><i>radar</i>Рядом</button>
-          <button data-tab="local"><i>key-round</i>IP и токен</button>
           <button data-tab="qr"><i>qr-code</i>Xiaomi Home</button>
+          <button data-tab="local"><i>key-round</i>IP и токен</button>
         </div>
         <section id="nearby">
           <div class="lanStatus" aria-live="polite">
@@ -576,12 +820,16 @@
           <p id="localNote" class="note">
             Для нового устройства один раз понадобится токен miIO. Его можно сохранить в Связке ключей Mac.
           </p>
+          <button id="easyQR" class="primary"><i>qr-code</i>Подключить по QR-коду</button>
           <button type="button" id="manual"><i>keyboard</i>Ввести адрес вручную</button>
         </section>
+        <p class="note" id="blockedHint" hidden>
+          Включён режим «Только локальная сеть». Изменить его можно в настройках конфиденциальности.
+        </p>
         <div id="qr" hidden>
           <p>
-            Выберите регион из Xiaomi Home. Сканируйте код обычной камерой телефона и подтвердите вход на
-            странице Xiaomi. Mac и робот должны быть в одной сети.
+            Выберите свой регион, отсканируйте QR-код камерой телефона и подтвердите вход у Xiaomi. Выберите
+            робота из списка. Компьютер и робот должны быть в одной сети.
           </p>
           <label
             >Регион Xiaomi Home<select id="region">
@@ -602,6 +850,11 @@
           </p>
         </div>
         <form id="local" hidden>
+          <div id="chosenRobot" hidden>
+            <img alt="" src="vacuum.svg" />
+            <div><strong></strong><small></small></div>
+            <button id="cardQR" type="button" class="primary"><i>qr-code</i>Войти по QR</button>
+          </div>
           <p id="tokenHelp">
             Укажите локальный адрес и токен miIO. Управление и диагностика работают без входа в Xiaomi Home.
           </p>
@@ -616,6 +869,7 @@
               autocomplete="off"
               required
           /></label>
+          <output id="localCheck" aria-live="polite"></output>
           <button class="primary" id="link">Проверить и подключить</button>
           <button type="button" id="recall"><i>key-round</i>Из Связки ключей</button>
         </form>

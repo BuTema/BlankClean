@@ -1,0 +1,500 @@
+#settingsTabs {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 3px;
+  margin: 12px 0 15px;
+}
+#settingsTabs button {
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 6px;
+  font-size: 13px;
+}
+#settingsTabs svg {
+  width: 16px;
+  height: 16px;
+}
+#macPanel {
+  width: 530px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.privacyHero,
+.privacyRows div,
+.privacyCount,
+#chosenRobot,
+#nearbyCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.privacyHero {
+  margin: 17px 0;
+}
+.privacyHero .radioIcon {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 11%, transparent);
+}
+.privacyHero h3 {
+  font-size: 17px;
+  letter-spacing: -0.3px;
+  font-weight: 600;
+}
+.privacyHero p,
+#privacyPane .note,
+#alertOptions .note {
+  font-size: 12px;
+  line-height: 1.42;
+  margin: 4px 0 0;
+}
+#macPanel #privacyToggle {
+  padding-bottom: 2px;
+  font-size: 14px;
+  font-weight: 540;
+}
+.privacyRows,
+#alertOptions,
+.privacyCount,
+#chosenRobot {
+  padding: 5px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: 14px 0 10px;
+}
+.privacyRows div {
+  min-height: 35px;
+  font-size: 13px;
+}
+.privacyRows div + div {
+  border-top: 1px solid var(--line);
+}
+.privacyRows svg {
+  height: 16px;
+  width: 16px;
+  color: var(--off);
+}
+.privacyRows b {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+}
+.privacyCount {
+  padding: 11px 15px;
+  margin-top: 8px;
+  justify-content: space-between;
+}
+.privacyCount strong {
+  font-size: 13px;
+  font-weight: 550;
+}
+.privacyCount b {
+  font-size: 23px;
+  font-variant-numeric: tabular-nums;
+}
+.privacyCount small,
+#chosenRobot small {
+  display: block;
+  color: var(--off);
+  font-size: 12px;
+  margin-top: 4px;
+}
+#macPanel input[role='switch'],
+#macPanel input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 34px;
+  height: 21px;
+  border-radius: 20px;
+  position: relative;
+  background: var(--hover);
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  flex: none;
+  border: none;
+}
+#macPanel input[type='checkbox']:checked {
+  background: var(--blue);
+}
+#macPanel input[type='checkbox']:after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 17px;
+  height: 17px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #0003;
+}
+#macPanel input[type='checkbox']:checked:after {
+  transform: translateX(13px);
+}
+#alertOptions {
+  margin-top: 0;
+  padding: 4px 14px 12px;
+}
+#alertOptions label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#alertOptions select {
+  width: auto;
+  margin: 0;
+  height: 32px;
+  font-size: 12px;
+}
+#modal #tabs {
+  grid-template-columns: 0.95fr 1.4fr 1.1fr;
+}
+#modal #tabs.localMode {
+  grid-template-columns: 1fr 1fr;
+}
+#modal .foundBot img {
+  width: 48px;
+  height: 42px;
+}
+#modal .foundBot {
+  padding: 10px 12px;
+  min-height: 62px;
+}
+#modal #manual {
+  margin-top: 7px;
+  background: transparent;
+}
+#modal #easyQR {
+  margin: 0;
+}
+#modal #chosenRobot {
+  padding: 13px;
+  gap: 10px;
+}
+#chosenRobot img {
+  width: 63px;
+  height: 54px;
+}
+#chosenRobot strong {
+  font-size: 14px;
+  letter-spacing: -0.25px;
+}
+#modal #cardQR {
+  width: auto;
+  margin: 0 0 0 auto;
+  padding: 0 12px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+#tokenHelp,
+#qr p {
+  font-size: 13px;
+  line-height: 1.38;
+}
+#localCheck {
+  font-size: 12px;
+  color: var(--warn);
+}
+#localCheck.valid {
+  color: var(--ok);
+}
+#nearbyCard {
+  position: fixed;
+  z-index: 20;
+  right: 24px;
+  top: calc(var(--bar) + 10px);
+  padding: 15px 18px;
+  border-radius: 22px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 12px 45px #06173328;
+  text-align: left;
+  animation: arrive 0.32s ease-out;
+}
+#nearbyCard img {
+  width: 85px;
+  height: 72px;
+}
+#nearbyCard strong,
+#nearbyCard small,
+#nearbyCard em {
+  display: block;
+}
+#nearbyCard strong {
+  font-size: 16px;
+  font-weight: 620;
+  letter-spacing: -0.4px;
+  margin: 4px 0 7px;
+}
+#nearbyCard small {
+  font-size: 11px;
+  color: var(--off);
+}
+#nearbyCard em {
+  font-size: 12px;
+  font-style: normal;
+  color: var(--accent);
+}
+#nearbyCard svg {
+  color: var(--off);
+  width: 15px;
+}
+body:not([data-screen='overview']) #nearbyCard,
+body:has(dialog[open]) #nearbyCard {
+  display: none;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+}
+@media (max-height: 700px) {
+  #macPanel {
+    padding: 16px 21px;
+  }
+  #macPanel p {
+    margin: 9px 0;
+  }
+  #macPanel .switch {
+    padding: 10px 0;
+  }
+  #modal #localNote {
+    margin: 8px 0;
+  }
+}
+#labButton {
+  margin: 0 6px;
+}
+#labButton button {
+  color: var(--accent);
+}
+#labButton svg {
+  width: 16px;
+}
+#lab {
+  width: min(980px, 95vw);
+  padding: 21px 24px;
+  overflow: auto;
+}
+#labTabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 14px 0;
+}
+#labTabs button {
+  font-size: 13px;
+  min-height: 32px;
+}
+#labGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 14px;
+}
+#labStage,
+#labSidebar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  height: clamp(345px, 59vh, 535px);
+  overflow: auto;
+}
+#labStage {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(var(--line) 1px, transparent 1px) 0 0/15px 15px,
+    var(--surface);
+}
+#labTop,
+#labKey,
+#labKey span,
+#labCompare label,
+#editActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#labTop {
+  justify-content: space-between;
+  font-size: 13px;
+  min-height: 34px;
+  color: var(--off);
+  font-weight: 550;
+}
+#labStage select,
+#labSidebar select {
+  width: auto;
+  margin: 0;
+  font-size: 12px;
+  padding: 0 8px;
+  height: 31px;
+}
+#labCanvasBox {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+#labCanvas {
+  display: block;
+  width: min(100cqw, 141.3cqh);
+  aspect-ratio: 1300/920;
+  touch-action: none;
+}
+#labKey {
+  min-height: 26px;
+  font-size: 12px;
+  gap: 20px;
+  justify-content: center;
+  color: var(--off);
+}
+#labKey b {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+#lab h3 {
+  margin: 4px 0 12px;
+  font-size: 15px;
+  letter-spacing: -0.25px;
+}
+#labSidebar button {
+  font-size: 12px;
+  margin: 3px 0;
+  padding: 0 9px;
+  min-height: 32px;
+  font-weight: 510;
+}
+#labSidebar button.picked {
+  background: var(--select);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+#labRows button {
+  justify-content: space-between;
+  background: none;
+  display: flex;
+  flex-wrap: wrap;
+  padding: 9px 5px 10px;
+  gap: 6px;
+  min-height: 0;
+}
+#labRows button:enabled:hover {
+  background: var(--select);
+}
+#labRows button:disabled {
+  opacity: 1;
+}
+#labRows button span {
+  max-width: 60%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#labRows button strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+#labRows button div {
+  height: 5px;
+  border-radius: 9px;
+  background: var(--block);
+  width: 100%;
+  overflow: hidden;
+}
+#labRows button b {
+  display: block;
+  background: var(--blue);
+  height: 100%;
+  border-radius: 9px;
+}
+#lab:has([data-lab='miss'].selected) #labRows b {
+  background: #f5785e;
+}
+#labCompare label {
+  margin: 5px 0;
+  font-weight: 650;
+  color: #168dff;
+}
+#labCompare label + label {
+  color: #e59a36;
+}
+#labCompare select,
+#labSidebar #labRoom {
+  width: 100%;
+  min-width: 0;
+}
+#labItems {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px 5px;
+  margin-bottom: 12px;
+}
+#labSidebar .ico {
+  width: 15px;
+}
+#editActions {
+  gap: 4px;
+}
+#labSidebar #clearItems {
+  color: var(--red);
+  background: transparent;
+}
+#labNote,
+#labFoot {
+  line-height: 1.45;
+  font-size: 12px;
+  color: var(--off);
+  margin: 10px 0 0;
+}
+#labNote {
+  margin-bottom: 5px;
+}
+#labTabs.two {
+  grid-template-columns: 1fr 1fr;
+}
+#macPanel:has(#alertOptions:not([hidden])) #generalPane > p:not(.note) {
+  margin: 10px 0;
+}
+#macPanel #alertOptions label {
+  font-size: 13px;
+}
+#macPanel:has(#alertOptions:not([hidden])) .switch {
+  padding: 10px 0;
+}
+#macPanel #alertOptions + label + p {
+  margin: 0 0 11px;
+}
+#macPanel #voiceInfo {
+  margin: 9px 0 13px;
+}
+#macPanel #generalPane .dialogButtons button {
+  margin-top: 5px;
+}
+#macPanel .privacyHero p {
+  margin: 3px 0;
+}
+#macPanel .privacyCount + p {
+  margin: 0;
+}
+#macPanel #generalPane details {
+  margin: 4px 0 0;
+}
+#macPanel .privacyRows b {
+  font-weight: 550;
+}
+#modal:has(#chosenRobot:not([hidden])) #chosenRobot {
+  margin: 8px 0;
+  padding: 10px 12px;
+}
+#labButton svg {
+  height: 16px;
+}

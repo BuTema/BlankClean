@@ -1,4 +1,5 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+mod activity;
 #[cfg(not(target_os = "macos"))]
 mod keychain;
 mod lan;
@@ -8,6 +9,7 @@ mod mac;
 #[path = "desktop.rs"]
 mod mac;
 mod miot;
+mod privacy;
 mod profiles;
 use miot::Robot;
 #[cfg(target_os = "macos")]
@@ -15,7 +17,7 @@ use security_framework::passwords as keychain;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
-use std::process::{Child, Command, Stdio};
+use std::process::{Command, Stdio};
 use std::sync::{Mutex, MutexGuard, mpsc};
 use std::thread;
 use tauri::Manager;
@@ -27,6 +29,7 @@ const EXPIRED: &str = "Сеанс подключения завершён.";
 type Sessions = HashMap<String, (Robot, Option<Value>)>;
 #[derive(Default)]
 struct State {
+    gate: Mutex<privacy::Gate>,
     finder: lan::Finder,
     robot: Mutex<Option<Robot>>,
     others: Mutex<Sessions>,
@@ -35,21 +38,25 @@ struct State {
     map: Mutex<Option<Frame>>,
 }
 struct Login {
-    child: Child,
+    child: privacy::Worker,
     rx: mpsc::Receiver<Result<Value>>,
     found: Option<Value>,
 }
 impl Drop for Login {
     fn drop(&mut self) {
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        if let Ok(mut c) = self.child.lock() {
+            let _ = c.kill();
+            let _ = c.wait();
+        }
     }
 }
 fn lock<T>(x: &Mutex<T>) -> Result<MutexGuard<'_, T>> {
     x.lock().map_err(|_| "Перезапустите BlankClean.".into())
 }
 static BRIDGE: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
-fn helper(req: &Value) -> Result<Child> {
+fn helper(state: &State, req: &Value) -> Result<privacy::Worker> {
+    let mut gate = lock(&state.gate)?;
+    gate.allow()?;
     let mut cmd = Command::new(BRIDGE.get().ok_or(FAILED)?);
     #[cfg(windows)]
     {
@@ -60,11 +67,11 @@ fn helper(req: &Value) -> Result<Child> {
         .env("PYTHONUTF8", "1")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .spawn()
         .map_err(|_| FAILED)?;
     writeln!(child.stdin.take().ok_or(FAILED)?, "{req}").map_err(|_| FAILED)?;
-    Ok(child)
+    gate.register(child, req["op"] == "login")
 }
 fn parse(s: &str) -> Result<Value> {
     let result: Value = serde_json::from_str(s).map_err(|_| FAILED)?;
@@ -77,8 +84,8 @@ fn parse(s: &str) -> Result<Value> {
 fn qr_begin(region: String, state: tauri::State<State>) -> Result<()> {
     let mut auth = lock(&state.auth)?;
     *auth = None;
-    let mut child = helper(&json!({"op":"login","region":region}))?;
-    let output = child.stdout.take().ok_or(FAILED)?;
+    let child = helper(&state, &json!({"op":"login","region":region}))?;
+    let output = lock(&child)?.stdout.take().ok_or(FAILED)?;
     let (tx, rx) = mpsc::channel();
     thread::spawn(move || {
         for line in BufReader::new(output).lines().take(2) {
@@ -223,6 +230,9 @@ async fn map_access(app: tauri::AppHandle, unit: String, enabled: bool) -> Resul
         let mut guard = lock(&state.robot)?;
         let robot = guard.as_mut().ok_or(EXPIRED)?;
         require_unit(robot, &unit)?;
+        if enabled {
+            lock(&state.gate)?.allow()?;
+        }
         if enabled && (lock(&state.cloud)?.is_none() || robot.profile()?.map.is_empty()) {
             return Err("Для загрузки этой карты нужен сеанс Xiaomi Home.".into());
         }
@@ -365,7 +375,8 @@ fn pair_inner(
             robot.saved_account = Some(name)
         }
     }
-    robot.map_enabled = method == "qr" && !robot.profile()?.map.is_empty();
+    robot.map_enabled =
+        method == "qr" && !lock(&state.gate)?.blocked && !robot.profile()?.map.is_empty();
     data["slot"] = json!(destination);
     annotate(&mut data, &robot, profile.cloud.is_some());
     let mut others = lock(&state.others)?;
@@ -501,9 +512,18 @@ async fn fetch_map(app: tauri::AppHandle, unit: String) -> Result<Value> {
             req["model"] = json!(r.model);
             (req, r.did, r.object.clone())
         };
-        let out = helper(&req)?.wait_with_output().map_err(|_| FAILED)?;
+        let worker = helper(&state, &req)?;
+        let reader = lock(&worker)?.stdout.take().ok_or(FAILED)?;
+        let mut line = String::new();
+        let read = BufReader::new(reader).read_line(&mut line);
+        let mut child = lock(&worker)?;
+        let _ = child.kill();
+        let _ = child.wait();
+        drop(child);
+        lock(&state.gate)?.allow()?;
+        read.map_err(|_| FAILED)?;
         req.take();
-        let decoded = parse(std::str::from_utf8(&out.stdout).map_err(|_| FAILED)?)?;
+        let decoded = parse(&line)?;
         let mut scene = decoded["scene"].clone();
         let bounds = serde_json::from_value(scene["bounds"].clone()).map_err(|_| FAILED)?;
         let stamp = rand::random::<u32>();
@@ -588,6 +608,11 @@ fn main() {
     tauri::Builder::default()
         .manage(State::default())
         .setup(|app| {
+            app.state::<State>()
+                .gate
+                .lock()
+                .unwrap()
+                .init(app.path().app_config_dir()?.join("local-only"));
             let dir = app.path().resource_dir()?;
             let helper = if cfg!(windows) {
                 "CloudBridge.exe"
@@ -600,6 +625,8 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            privacy::cloud_privacy,
+            activity::save_activity,
             mac::desktop,
             discover,
             map_access,
@@ -618,6 +645,9 @@ fn main() {
         .on_window_event(|w, e| {
             if matches!(e, tauri::WindowEvent::Destroyed) {
                 let state = w.state::<State>();
+                if let Ok(mut g) = state.gate.lock() {
+                    g.stop_all()
+                }
                 if let Ok(mut a) = state.auth.lock() {
                     *a = None
                 }

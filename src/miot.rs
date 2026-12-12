@@ -559,6 +559,36 @@ impl Robot {
             .filter_map(|r| r["id"].as_u64().map(|v| v as u32))
             .collect();
         out["rooms"] = json!(rooms);
+        // Preserve the difference between an empty reading and a synthesized
+        // fallback (in particular the empty fault and room lists).
+        let reported: Vec<_> = profile
+            .read
+            .keys()
+            .map(String::as_str)
+            .chain(
+                if profile.kind == "miio" {
+                    &["status", "battery", "time", "area", "faults"][..]
+                } else {
+                    &[][..]
+                }
+                .iter()
+                .copied(),
+            )
+            .filter(|&key| {
+                self.seen.contains(key)
+                    && match key {
+                        "object" => !self.object.is_empty(),
+                        "faults" => {
+                            faults.as_u64().is_some()
+                                || faults.is_array()
+                                || faults["fault"].is_array()
+                        }
+                        "rooms" => !self.rooms.is_empty(),
+                        _ => !out[key].is_null(),
+                    }
+            })
+            .collect();
+        out["reported"] = json!(reported);
         out["unit"] = json!(hex::encode(self.did));
         Ok(out)
     }
@@ -788,6 +818,11 @@ mod tests {
         assert_eq!(s["faults"], json!([210020]));
         assert_eq!(s["rooms"][0]["name"], "Кухня");
         assert_eq!(r.object, "demo.map");
+        let fields = s["reported"].as_array().unwrap();
+        for field in ["rooms", "object", "battery", "faults"] {
+            assert!(fields.contains(&json!(field)));
+        }
+        assert!(!fields.contains(&json!("ip")));
         assert!(s.get("object").is_none());
         assert!(r.command("forward", 0, &[]).is_err());
         assert!(r.command("fan", 8, &[]).is_err());

@@ -250,6 +250,7 @@ const atlas = (() => {
         labels.append(b)
       }
     if (frame.sample) furniture()
+    if (!archive) window.coverageUI?.decorate(frame, { cub, cylinder, u })
     if (frame.dock) {
       const [x, z] = frame.dock
       cub(x, z, 14 * u, 48 * u, 25 * u, '#263543', 0, 3 * u)
@@ -467,6 +468,7 @@ const atlas = (() => {
     if (broken) tilted = false
     for (const id of ['rotate', 'zone', 'replay', 'heat']) if (broken) el(id).disabled = true
     el('atlasTools').hidden = !has
+    el('labButton').hidden = !!archive || mode === 'zone' || mode === 'replay' || (!has && !offline.active)
     el('zone').disabled = broken || !has || !!archive || !!real?.offline || !supports('zone')
     el('viewport').hidden = show
     stageEl.hidden = !show
@@ -715,6 +717,10 @@ const atlas = (() => {
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-scheme'] })
   return {
     sync,
+    invalidate() {
+      dirty = true
+      sync()
+    },
     leave() {
       if (mode !== 'live' || archive) setMode('live')
     },
@@ -771,6 +777,9 @@ const atlas = (() => {
       tabTo('map')
       setMode('replay')
       playback()
+    },
+    get floorPlan() {
+      return demo ? sample() : real
     },
     get sample() {
       return sample()

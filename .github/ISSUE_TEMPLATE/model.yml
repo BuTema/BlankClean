@@ -1,0 +1,44 @@
+name: Robot compatibility · Поддержка модели
+description: Request a new robot or share test results. Предложите модель или расскажите о проверке.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Give the model code only. Never include your account, serial number, device ID, MAC, IP, token, QR code, map or raw logs.
+        Укажите только код модели. Не прикладывайте учётные данные, серийный номер, ID робота, адреса, токены, QR-коды, карты и журналы.
+  - type: input
+    id: model
+    attributes:
+      label: Product and model code · Название и код модели
+      placeholder: Dreame L50s Pro Ultra, dreame.vacuum.r502ka
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Setup method · Как настроен робот
+      options:
+        - Xiaomi Home
+        - Dreamehome
+        - Local miIO · Локально по miIO
+        - Other or unknown · Другое или неизвестно
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: BlankClean version, OS and account region · Версия, ОС и регион аккаунта
+  - type: textarea
+    id: support
+    attributes:
+      label: What works or needs support? · Что работает или чего не хватает?
+      description: Mention discovery, readings or commands you already tried. Уточните, что проверено на роботе, а что на симуляторе.
+    validations:
+      required: true
+  - type: checkboxes
+    id: testing
+    attributes:
+      label: Testing · Проверка
+      options:
+        - label: I can test on this robot. Могу проверить на своём роботе.

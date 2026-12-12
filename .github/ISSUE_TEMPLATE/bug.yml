@@ -1,0 +1,47 @@
+name: Bug report · Ошибка
+description: Something in BlankClean does not work as expected. Опишите, что пошло не так.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Do not share passwords, tokens, QR codes, device IDs, addresses, maps or raw logs.
+        Это публичная форма. Не прикладывайте секреты, адреса, карты и полные журналы.
+        [Private security report · Приватное сообщение об уязвимости](https://github.com/tbhworld/BlankClean/security/advisories/new)
+  - type: input
+    id: version
+    attributes:
+      label: BlankClean version and OS · Версия BlankClean и ОС
+      placeholder: 1.1.5, macOS 15
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection · Подключение
+      options:
+        - Demo · Демо
+        - IP and miIO token · IP и токен miIO
+        - Xiaomi Home
+        - Dreamehome
+        - Other or before sign-in · Другое или до входа
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Robot model, if relevant · Модель робота, если известна
+      placeholder: Xiaomi S40 Pro
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · Как повторить
+      description: Include the screen and action. Укажите экран и выбранное действие.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior · Что ожидали и что произошло
+    validations:
+      required: true

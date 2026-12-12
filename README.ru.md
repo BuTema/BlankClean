@@ -93,3 +93,5 @@
 [Сборка из исходников](docs/build.md) · [Проверки](https://github.com/tbhworld/BlankClean/actions/workflows/desktop.yml) · [Лицензии сторонних компонентов](licenses/)
 
 BlankClean — независимый проект, не связанный с Xiaomi. В приложении использованы Rust, Tauri, Swift, Python, Three.js, открытые профили [MIoT](https://miot-spec.org/miot-spec-v2/instances?status=all) и код [ha-xiaomi-vacuum](https://github.com/roquerodrigo/ha-xiaomi-vacuum) и [xiaomi-vacuum-sdk](https://github.com/roquerodrigo/xiaomi-vacuum-sdk).
+
+[Лицензия MIT](LICENSE) · [Как помочь](CONTRIBUTING.md#как-помочь-проекту) · [Правила поведения](CODE_OF_CONDUCT.md) · [Безопасность](SECURITY.md#безопасность) · [Доступность](ACCESSIBILITY.md#доступность)

@@ -1,0 +1,26 @@
+name: Accessibility · Доступность
+description: Report a barrier using the app. Расскажите, что мешает пользоваться программой.
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A text description is enough. This report is public. Leave out personal data, credentials and real floor plans.
+        Достаточно текста. Форма публичная. Не указывайте личные данные, пароли и токены, не прикладывайте план квартиры.
+  - type: input
+    id: screen
+    attributes:
+      label: Screen or control · Экран или элемент управления
+    validations:
+      required: true
+  - type: textarea
+    id: barrier
+    attributes:
+      label: Goal, barrier and expected behavior · Задача, трудность и ожидаемое поведение
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: App version, OS and input method · Версия программы, ОС и способ ввода
+      description: Mention assistive software or zoom if relevant. Можно указать программу экранного доступа или масштаб.

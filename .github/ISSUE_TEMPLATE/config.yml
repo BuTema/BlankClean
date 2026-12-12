@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security report · Сообщить об уязвимости
+    url: https://github.com/tbhworld/BlankClean/security/advisories/new
+    about: Report security issues privately. Для вопросов безопасности используйте приватную форму.
+  - name: Questions and ideas · Вопросы и идеи
+    url: https://github.com/tbhworld/BlankClean/discussions
+    about: Ask about setup or discuss a feature. Здесь можно обсудить настройку и новые функции.

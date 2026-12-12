@@ -24,7 +24,8 @@
     ],
     "resources": {
       "build/dist/CloudBridge/": "CloudBridge/",
-      "licenses/": "licenses/"
+      "licenses/": "licenses/",
+      "LICENSE": "licenses/BlankClean.txt"
     },
     "shortDescription": "Local desktop client for robot vacuums",
     "publisher": "tbhworld",

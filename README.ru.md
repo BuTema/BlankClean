@@ -1,40 +1,77 @@
-# BlankClean
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/hero-dark-ru.png"><img src="docs/art/hero-light-ru.png" width="100%" alt="BlankClean — управление роботами-пылесосами Xiaomi с компьютера"></picture>
+</p>
 
-[English](README.md) · [Скачать](https://github.com/tbhworld/BlankClean/releases/latest) · [Сборки](https://github.com/tbhworld/BlankClean/actions/workflows/desktop.yml) · [Сборка из исходников](docs/build.md)
+<p align="center">
+  <a href="https://github.com/tbhworld/BlankClean/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/tbhworld/BlankClean?label=release&amp;style=flat&amp;labelColor=303b4b&amp;color=2272d5"></a>  <a href="https://github.com/tbhworld/BlankClean/releases/latest"><img alt="downloads" src="https://img.shields.io/github/downloads/tbhworld/BlankClean/total?label=downloads&amp;style=flat&amp;labelColor=303b4b&amp;color=187990"></a>  <a href="https://github.com/tbhworld/BlankClean/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/tbhworld/BlankClean?label=stars&amp;style=flat&amp;labelColor=303b4b&amp;color=966716"></a>  <a href="https://github.com/tbhworld/BlankClean/actions/workflows/desktop.yml"><img alt="build" src="https://img.shields.io/github/actions/workflow/status/tbhworld/BlankClean/desktop.yml?label=build&amp;style=flat&amp;labelColor=303b4b&amp;color=238458"></a>
+</p>
 
-Приложение для управления совместимыми роботами-пылесосами Xiaomi с компьютера. В деморежиме можно изучить интерфейс без подключения пылесоса.
+<p align="center">
+  <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean-macOS-arm64.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/mac-dark.png"><img src="docs/art/mac-light.png" width="31.3%" alt="Скачать для macOS · Apple silicon"></picture></a>&nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_x64-setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/win-dark.png"><img src="docs/art/win-light.png" width="31.3%" alt="Скачать для Windows · x64"></picture></a>&nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_amd64.AppImage"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/linux-dark.png"><img src="docs/art/linux-light.png" width="31.3%" alt="Скачать для Linux · AppImage"></picture></a>
+</p>
 
-![Демонстрационная карта](docs/map.png)
+<p align="center">
+  <a href="README.md"><strong>English</strong></a> &nbsp; · &nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/latest">Все версии</a> &nbsp; · &nbsp; <a href="#подключение">Подключение</a> &nbsp; · &nbsp; <a href="https://github.com/tbhworld/BlankClean/issues/new">Сообщить об ошибке</a>
+</p>
 
-| Система | Какой файл скачать | Где хранится подключение |
+## Что умеет BlankClean
+
+<p align="center">
+  <a href="docs/overview-ru.png"><img width="48.5%" src="docs/overview-ru.png" alt="Управление роботом"></a>&nbsp; <a href="docs/map-ru.png"><img width="48.5%" src="docs/map-ru.png" alt="Карта квартиры"></a>
+</p>
+
+**Управление по Wi-Fi.** Найдите робота в домашней сети, проверьте заряд и выберите комнаты. Если включён автовход, BlankClean попробует найти сохранённого робота даже после смены IP-адреса.
+
+**Карта и маршруты.** Вращайте 3D-план, смотрите повтор уборки и проверяйте, где робот проехал несколько раз. Для свежей карты нужна совместимая модель и вход в Xiaomi Home. Сохранённый план доступен без облака.
+
+**Аналитика и диагностика.** Сравнивайте время уборок, следите за износом щёток и фильтра, проверяйте показания в режиме чтения.
+
+## Подключение
+
+1. Подключите настроенного робота и компьютер к одной домашней сети. Если система запросит доступ к локальной сети, разрешите его для BlankClean.
+2. Нажмите **Подключить → Рядом** и выберите устройство. Если роутер блокирует поиск, откройте **IP и токен**.
+3. Для локального управления без входа в Xiaomi Home введите токен miIO из 32 шестнадцатеричных символов. Автопоиск определяет только адрес робота. На совместимых моделях также можно войти по QR-коду на вкладке **Xiaomi Home**.
+4. Сохраните подключение и включите **Автовход при запуске**, чтобы восстановить связь после перезапуска. Команды уборки автоматически не повторяются.
+
+В режиме **Демо** можно всё посмотреть без робота. Чтобы сменить язык, нажмите **значок монитора → Язык интерфейса**. Если смена языка может прервать временное подключение или текущую задачу, выбор применится при следующем запуске.
+
+<details>
+<summary><strong>Скачать и установить</strong></summary>
+
+| Система | Пакет | Где хранится подключение |
 | --- | --- | --- |
-| macOS 14 и новее, Apple silicon | ZIP с BlankClean.app | Связка ключей |
-| Windows x64 | Установщик EXE или MSI | Диспетчер учётных данных |
-| Linux x86-64 | AppImage, DEB или RPM | Системный сервис Secret Service |
+| macOS 14+ · Apple silicon | [ZIP](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean-macOS-arm64.zip) | Связка ключей |
+| Windows x64 · WebView2 | [EXE](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_x64-setup.exe) или [MSI](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_x64_en-US.msi) | Диспетчер учётных данных |
+| Linux x86-64 | [AppImage](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_amd64.AppImage), [DEB](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_amd64.deb) или [RPM](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean-1.0.0-1.x86_64.rpm) | Secret Service |
 
-Выберите один пакет для своей системы. Для Windows нужен WebView2. Для сохранения подключения в Linux нужен запущенный и разблокированный Secret Service. Если хранилище недоступно, можно подключаться на время сеанса. Версия для Mac подписана локально без нотариализации Apple. Установщики для Windows без подписи издателя.
+Версия для Mac подписана локально без нотариализации Apple. Установщики для Windows без подписи издателя. В Linux для сохранения входа разблокируйте Secret Service. Если хранилище недоступно, подключение работает в текущем сеансе.
 
-**Смена языка** доступна через значок монитора вверху окна. Выберите **Language → Русский** или **Язык интерфейса → English**. Если смена языка может прервать временное подключение или текущую работу, выбор применится при следующем запуске.
+Для проверки целостности скачанного пакета сравните его хеш SHA-256 со значением из файла `SHA256SUMS` на [странице релиза](https://github.com/tbhworld/BlankClean/releases/latest). Счётчик учитывает скачивания всех файлов релизов, включая `SHA256SUMS`. Один человек может скачать несколько файлов.
 
-## Подключить робота
+</details>
 
-1. Подключите настроенный пылесос и компьютер к одной домашней сети. Если система запросит разрешение на доступ к локальной сети, разрешите его для BlankClean.
-2. Откройте **Подключить → Рядом** и выберите робота. Если роутер блокирует обнаружение, используйте вкладку **IP и токен**.
-3. Один раз введите токен miIO из 32 шестнадцатеричных символов. Поиск определяет адрес устройства. Токен для авторизации вводится отдельно.
-4. Если сохранить вход и включить автоподключение, BlankClean повторит попытку при сбоях и сможет найти сохранённого робота после смены адреса. Команды уборки автоматически не повторяются.
+<details>
+<summary><strong>Совместимые модели и работа без облака</strong></summary>
 
-При наличии токена локальное управление работает без входа в Xiaomi Home. Второй способ подключения — вкладка **Xiaomi Home** и вход по QR. Этот способ включает загрузку карты для совместимых моделей. В **Подключение → Карта из Xiaomi Home** её можно выключить. Это управляет сетевыми запросами приложения. Настройки самого робота остаются прежними.
+В каталоге 173 профиля. Набор функций зависит от модели, прошивки и локального протокола. На настоящем S40 Pro с Mac проверено обнаружение и чтение состояния. Сборки для Windows и Linux прошли тесты с имитатором. На скриншотах показаны демоданные.
 
-## Карта и управление
+Для выбора комнат достаточно, чтобы робот передал их список. Загрузку карты из облака можно выключить через **Подключение → Карта из Xiaomi Home**. Настройки самого робота при этом сохраняются. Откройте **Карта → План на Mac** или **План на компьютере**, чтобы импортировать снимок экрана или сохранить карту. BlankClean также может взять план из записанного маршрута. На статичном плане выделение зон отключено.
 
-- **Карта → Комнаты** показывает переданный роботом список комнат даже без плана, если модель его поддерживает. Для актуальных стен, движения и координат зон нужны совместимая карта и сеанс Xiaomi Home.
-- Через **Карта → План на Mac** или **План на компьютере** можно импортировать снимок экрана или сохранить карту. При подключении откроется локальная копия. Если её нет, приложение попробует прочитать геометрию из ранее записанного маршрута. На статичном плане выделение зон отключено.
-- В **Аналитике** хранятся сводки уборок. Запись маршрутов включается отдельно и сохраняет до 20 карт. Очистка истории и удаление отдельно сохранённой копии выполняются независимо.
-- В **Диагностике** можно прочитать свойства, проверить ответы и просмотреть журнал. Пульт экспериментальный. Держите робота в поле зрения и проверяйте его остановку.
-- Меню в строке состояния, мини-виджет, локальные голосовые команды и сигнал от «Быстрых команд» доступны на macOS.
+Меню в строке состояния, виджет, голосовое управление и «Быстрые команды» доступны только в macOS. Пульт экспериментальный. Держите робота в поле зрения и проверяйте его остановку.
 
-В каталоге 173 профиля. Наличие профиля не гарантирует работу каждой команды. Набор функций зависит от прошивки, локального протокола и ответов устройства. На настоящем S40 Pro с Mac проверено обнаружение и чтение состояния. Остальные модели и платформы проверялись в разном объёме на имитаторах и при сборке.
+</details>
 
-Не публикуйте токены, QR-коды, адреса, планы квартиры или личные журналы. Перед отправкой диагностического отчёта просмотрите его. При удалении подключения остаются локальные сводки, сценарии и копии карт.
+<details>
+<summary><strong>Конфиденциальность и отчёты об ошибках</strong></summary>
 
-BlankClean — независимый проект. [Источники](README.md#privacy-and-credits) и [лицензии сторонних компонентов](licenses/).
+Запись маршрутов включается отдельно. Она сохраняет до 20 карт. Их можно удалить в истории. Для удаления отдельной копии откройте локальный план. После удаления подключения сводки, сценарии и планы остаются на компьютере.
+
+Проверяйте отчёт перед отправкой. Не публикуйте токены, QR-коды, адреса, планы квартиры или личные журналы.
+
+</details>
+
+## Разработка
+
+[Сборка из исходников](docs/build.md) · [Проверки](https://github.com/tbhworld/BlankClean/actions/workflows/desktop.yml) · [Лицензии сторонних компонентов](licenses/)
+
+BlankClean — независимый проект, не связанный с Xiaomi. В приложении использованы Rust, Tauri, Swift, Python, Three.js, открытые профили [MIoT](https://miot-spec.org/miot-spec-v2/instances?status=all) и код [ha-xiaomi-vacuum](https://github.com/roquerodrigo/ha-xiaomi-vacuum) и [xiaomi-vacuum-sdk](https://github.com/roquerodrigo/xiaomi-vacuum-sdk).

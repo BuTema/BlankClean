@@ -1,46 +1,77 @@
-# BlankClean
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/hero-dark-en.png"><img src="docs/art/hero-light-en.png" width="100%" alt="BlankClean — Control your Xiaomi robot vacuum from your desktop"></picture>
+</p>
 
-[Русский](README.ru.md) · [Downloads](https://github.com/tbhworld/BlankClean/releases/latest) · [Builds](https://github.com/tbhworld/BlankClean/actions/workflows/desktop.yml) · [Build from source](docs/build.md)
+<p align="center">
+  <a href="https://github.com/tbhworld/BlankClean/releases/latest"><img alt="release" src="https://img.shields.io/github/v/release/tbhworld/BlankClean?label=release&amp;style=flat&amp;labelColor=303b4b&amp;color=2272d5"></a>  <a href="https://github.com/tbhworld/BlankClean/releases/latest"><img alt="downloads" src="https://img.shields.io/github/downloads/tbhworld/BlankClean/total?label=downloads&amp;style=flat&amp;labelColor=303b4b&amp;color=187990"></a>  <a href="https://github.com/tbhworld/BlankClean/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/tbhworld/BlankClean?label=stars&amp;style=flat&amp;labelColor=303b4b&amp;color=966716"></a>  <a href="https://github.com/tbhworld/BlankClean/actions/workflows/desktop.yml"><img alt="build" src="https://img.shields.io/github/actions/workflow/status/tbhworld/BlankClean/desktop.yml?label=build&amp;style=flat&amp;labelColor=303b4b&amp;color=238458"></a>
+</p>
 
-BlankClean is an independent desktop app for compatible Xiaomi robot vacuums. Find a robot on your network, check its battery, pick rooms and start cleaning from your computer. You can try the interface in **Demo** without connecting anything.
+<p align="center">
+  <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean-macOS-arm64.zip"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/mac-dark.png"><img src="docs/art/mac-light.png" width="31.3%" alt="Download for macOS · Apple silicon"></picture></a>&nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_x64-setup.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/win-dark.png"><img src="docs/art/win-light.png" width="31.3%" alt="Download for Windows · x64"></picture></a>&nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_amd64.AppImage"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/art/linux-dark.png"><img src="docs/art/linux-light.png" width="31.3%" alt="Download for Linux · AppImage"></picture></a>
+</p>
 
-![BlankClean overview with the demo S40 Pro](docs/overview.png)
+<p align="center">
+  <a href="README.ru.md"><strong>Русский</strong></a> &nbsp; · &nbsp; <a href="https://github.com/tbhworld/BlankClean/releases/latest">All downloads</a> &nbsp; · &nbsp; <a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="https://github.com/tbhworld/BlankClean/issues/new">Report an issue</a>
+</p>
 
-## Choose a package
+## Inside BlankClean
 
-| System | Download | Saved connections |
+<p align="center">
+  <a href="docs/overview.png"><img width="48.5%" src="docs/overview.png" alt="Cleaning controls"></a>&nbsp; <a href="docs/map.png"><img width="48.5%" src="docs/map.png" alt="3D floor plan"></a>
+</p>
+
+**Local control.** Discover your robot over Wi-Fi, check its charge and select rooms. With auto-connect enabled, BlankClean can find a saved robot even after its IP address changes.
+
+**Maps and routes.** Rotate the 3D floor plan, replay a cleaning run or see which areas got the most passes. Live maps require a compatible model and a Xiaomi Home session. A saved plan stays available offline for reference.
+
+**Insights and diagnostics.** Compare cleaning times, check part life and inspect the robot’s responses in read-only mode.
+
+## Quick start
+
+1. Connect your configured robot and computer to the same home network. Allow local network access if prompted.
+2. Open **Connect → Nearby** and select the robot. If discovery is blocked, use **IP and token**.
+3. For local control without a Xiaomi Home account, enter your robot’s 32-character hexadecimal miIO token. Discovery finds the address only. You can also sign in by QR under **Xiaomi Home** on supported devices.
+4. Save the connection and turn on **Connect automatically at launch** to reconnect after a restart. BlankClean never repeats a cleaning command automatically.
+
+Try **Demo** without connecting a robot. To change the language, select the **monitor icon → Language**. If switching would interrupt a temporary connection or a task, the change takes effect at next launch.
+
+<details>
+<summary><strong>Downloads and system requirements</strong></summary>
+
+| System | Package | Credential storage |
 | --- | --- | --- |
-| macOS 14 or newer on Apple silicon | ZIP containing BlankClean.app | Keychain |
-| Windows x64 | Setup EXE or MSI | Credential Manager |
-| Linux x86-64 | AppImage, DEB or RPM | Desktop Secret Service |
+| macOS 14+ · Apple silicon | [ZIP](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean-macOS-arm64.zip) | Keychain |
+| Windows x64 · WebView2 | [EXE](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_x64-setup.exe) or [MSI](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_x64_en-US.msi) | Credential Manager |
+| Linux x86-64 | [AppImage](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_amd64.AppImage), [DEB](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean_1.0.0_amd64.deb) or [RPM](https://github.com/tbhworld/BlankClean/releases/download/v1.0.0/BlankClean-1.0.0-1.x86_64.rpm) | Secret Service |
 
-Use one package for your system. Windows needs WebView2. Linux needs a running, unlocked Secret Service to remember credentials. If storage is unavailable, you can still connect for the current session. These are independent builds. The Mac app is ad hoc signed and has not been notarized. Windows installers have no publisher signature.
+The macOS build has an ad hoc signature and is not notarized. Windows installers are unsigned. On Linux, unlock Secret Service to save credentials. If storage is unavailable, you can still connect for this session.
 
-Open the **monitor icon → Language** to switch between English and Russian. Existing connections keep Russian by default. When switching would interrupt a temporary connection or active task, the new language applies at next launch.
+Use the SHA-256 values in `SHA256SUMS` on the [release page](https://github.com/tbhworld/BlankClean/releases/latest) to check your download. The counter includes every release asset, including `SHA256SUMS`. One person can account for several downloads.
 
-## Connect locally
+</details>
 
-1. Put your already configured robot and computer on the same home network. Allow local network access if prompted.
-2. Open **Connect → Nearby** and select the robot. Some routers block discovery. You can also use **IP and token**.
-3. Enter your own 32-character miIO token once, then choose whether to save the connection. Discovery locates the device and does not provide its credential.
-4. With auto-connect enabled, BlankClean retries after a network interruption and can find a saved robot at a new IP address. Cleaning commands are never replayed automatically.
+<details>
+<summary><strong>Compatibility and offline use</strong></summary>
 
-**Xiaomi Home** is optional for local control. QR sign-in is available for compatible accounts and devices. It enables map updates on supported models. Turn off **Connection → Map from Xiaomi Home** to keep BlankClean local. This setting only controls the desktop client's requests.
+The catalog lists 173 profiles. Features depend on model, firmware and local protocol support. Physical hardware checks covered discovery and status on an S40 Pro with macOS. Windows and Linux builds were tested with a simulator. The screenshots use demo data.
 
-## Maps and tools
+Room selection works without a map when the robot supplies room IDs. Turn off **Connection → Map from Xiaomi Home** to stop cloud map requests from BlankClean. This leaves the robot’s own settings unchanged. Under **Map → Local plan**, import a screenshot or save the current map. BlankClean can also reuse the layout of a recorded run. Static plans are for viewing only.
 
-![Demo 3D floor plan with sample rooms](docs/map.png)
+Menu bar controls, the widget, voice commands and Shortcuts are macOS-specific. Remote control is experimental. Keep the robot in sight and verify that it stops.
 
-- **Map → Rooms** can work over Wi-Fi when the robot supplies room IDs. Up-to-date walls, movement and zone coordinates require a supported map and Xiaomi Home session.
-- **Map → Local plan** lets you import a screenshot or save the current map. BlankClean reopens the plan automatically. It can also use geometry from a previously recorded run. These plans are static, with coordinate-based cleaning disabled.
-- **Insights** uses local history and comparable runs. Optional route recording retains up to 20 route maps. Delete these in History and delete a separately saved plan in Local plan.
-- **Diagnostics** reads device properties and shows command acknowledgments. The separate remote control is experimental. Keep the robot in sight and verify that it stops.
-- The Mac app also includes a menu bar item, mini widget, local voice commands and an optional Shortcuts signal. These integrations are specific to macOS.
+</details>
 
-The catalog has **173 model profiles**. Actual controls depend on firmware, local protocol support and device responses. S40 Pro discovery and read-only status have been checked on physical hardware with macOS. Other profiles and platforms have varying levels of simulator and build coverage. The screenshots use demo data.
+<details>
+<summary><strong>Privacy and troubleshooting</strong></summary>
 
-## Privacy and credits
+Route recording is optional and retains up to 20 route maps. Delete them in **History**. Delete a separate saved plan in **Local plan**. Removing a saved connection leaves history, plans and presets in place.
 
-Never post tokens, sign-in codes, local addresses, home maps or personal device logs in a public issue. Review any diagnostic report before sharing. Removing a saved connection does not erase local history, presets or plans.
+Before sharing a diagnostic report, review it for personal details. Keep tokens, QR codes, network addresses, maps and personal logs out of public issues.
 
-Built with [Tauri](https://v2.tauri.app/), Rust, Swift, Python and Three.js. The project includes code adapted from [ha-xiaomi-vacuum](https://github.com/roquerodrigo/ha-xiaomi-vacuum) and [xiaomi-vacuum-sdk](https://github.com/roquerodrigo/xiaomi-vacuum-sdk), and uses [MIoT profiles](https://miot-spec.org/miot-spec-v2/instances?status=all). See [third-party notices](licenses/). BlankClean is independent of Xiaomi.
+</details>
+
+## Development
+
+[Build from source](docs/build.md) · [Automated checks](https://github.com/tbhworld/BlankClean/actions/workflows/desktop.yml) · [Third-party notices](licenses/)
+
+BlankClean is independent of Xiaomi. Built with Rust, Tauri, Swift, Python and Three.js. Includes code adapted from [ha-xiaomi-vacuum](https://github.com/roquerodrigo/ha-xiaomi-vacuum) and [xiaomi-vacuum-sdk](https://github.com/roquerodrigo/xiaomi-vacuum-sdk) and uses [MIoT profiles](https://miot-spec.org/miot-spec-v2/instances?status=all).

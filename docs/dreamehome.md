@@ -1,6 +1,6 @@
 # BlankClean 1.1.5 · Dreamehome beta
 
-This local build adds an independent connection for robots configured in the Dreamehome app. It has been tested with synthetic devices and responses. Live sign-in, MQTT and robot commands still need confirmation on an L50s Pro Ultra. Standard TLS clients are used, so some regional endpoints may be incompatible.
+BlankClean 1.1.5 adds an independent connection for robots configured in the Dreamehome app. It has been tested with synthetic devices and responses. Live sign-in, MQTT and robot commands still need confirmation on an L50s Pro Ultra. Standard TLS clients are used, so some regional endpoints may be incompatible.
 
 ## Try it
 
@@ -21,7 +21,7 @@ Maps, room selection, docking station actions, manual driving, local diagnostics
 
 ## Русский
 
-В тестовой версии 1.1.5 откройте **Подключить → Dreamehome**. Укажите регион, логин и пароль от Dreamehome, затем выберите робота. В режиме **Только локальная сеть** вкладка скрыта. Для подключения не нужны IP и токен miIO.
+В BlankClean 1.1.5 откройте **Подключить → Dreamehome**. Укажите регион, логин и пароль от Dreamehome, затем выберите робота. В режиме **Только локальная сеть** вкладка скрыта. Для подключения не нужны IP и токен miIO.
 
 Сначала сравните состояние, заряд, время и площадь с приложением Dreamehome. Подключение само по себе уборку не запускает. В окне **Подключение** видно, получает ли программа данные через MQTT или опрашивает облако по HTTPS. Кнопка обновления запрашивает свежие показания.
 

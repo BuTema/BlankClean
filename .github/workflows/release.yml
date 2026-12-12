@@ -1,0 +1,53 @@
+name: Draft release
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Successful Desktop run ID from main
+        type: string
+        required: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the build and stage its installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.build }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          info="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN")"
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .conclusion == "success" and .head_branch == "main" and
+            .head_repository.full_name == $repo and
+            .path == ".github/workflows/desktop.yml" and
+            (.event == "push" or .event == "workflow_dispatch")
+          ' <<<"$info" > /dev/null
+          source_sha="$(jq -r '.head_sha' <<<"$info")"
+          git merge-base --is-ancestor "$source_sha" "$GITHUB_SHA"
+          git diff --exit-code "$source_sha" "$GITHUB_SHA" -- . ':!*.md' ':!docs' ':!.github/workflows/release.yml'
+          version=$(jq -r .version tauri.conf.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          for platform in Windows-X64 Linux-X64 macOS-ARM64; do
+            gh run download "$RUN" -n "BlankClean-$platform" -D dist
+          done
+          cd dist
+          files=(BlankClean*setup.exe BlankClean*.msi BlankClean*.AppImage BlankClean*.rpm BlankClean*.deb BlankClean*.zip)
+          test "${#files[@]}" = 6
+          for file in "${files[@]}"; do test -s "$file"; done
+          sha256sum "${files[@]}" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          gh release create "v$version" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "BlankClean $version" \
+            --notes "Built from $source_sha by https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN" \
+            "${files[@]}" SHA256SUMS

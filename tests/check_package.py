@@ -1,0 +1,16 @@
+"""Check the installed adapter layout offline using an invalid region."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+root = Path(sys.argv[1]).resolve()
+name = "CloudBridge.exe" if sys.platform == "win32" else "CloudBridge"
+exe = root / "CloudBridge" / name
+assert exe.is_file(), f"Missing bundled helper: {exe}"
+result = subprocess.run(
+    [str(exe)], input=b'{"op":"map","region":"test-invalid"}\n',
+    capture_output=True, timeout=30, check=True,
+)
+assert json.loads(result.stdout) == {"error": "Проверьте регион Xiaomi Home."}
+print("PASS · packaged helper runs without credentials or network access")

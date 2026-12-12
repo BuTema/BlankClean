@@ -41,41 +41,41 @@ const initial = () => ({
 })
 let data = initial()
 const states = [
-  'Неизвестный режим',
-  'Ожидание',
-  'Заряжается',
-  'Подзарядка',
-  'Уборка',
-  'На паузе',
-  'Едет на базу',
-  'Промывка',
-  'Ручное управление',
-  'На базе',
-  'Строит карту',
-  'Обновление',
-  'Работа станции',
-  'На подзарядке',
-  'Работа станции',
-  'Ошибка',
-  'Сухая и влажная',
-  'Влажная уборка',
-  'Пауза карты',
-  'Едет на зарядку',
-  'Промывка',
-  'Едет на базу',
-  'Станция помогает уборке',
-  'Станция завершила работу',
-  'Едет на базу',
+  tr('Неизвестный режим'),
+  tr('Ожидание'),
+  tr('Заряжается'),
+  tr('Подзарядка'),
+  tr('Уборка'),
+  tr('На паузе'),
+  tr('Едет на базу'),
+  tr('Промывка'),
+  tr('Ручное управление'),
+  tr('На базе'),
+  tr('Строит карту'),
+  tr('Обновление'),
+  tr('Работа станции'),
+  tr('На подзарядке'),
+  tr('Работа станции'),
+  tr('Ошибка'),
+  tr('Сухая и влажная'),
+  tr('Влажная уборка'),
+  tr('Пауза карты'),
+  tr('Едет на зарядку'),
+  tr('Промывка'),
+  tr('Едет на базу'),
+  tr('Станция помогает уборке'),
+  tr('Станция завершила работу'),
+  tr('Едет на базу'),
 ]
 const levels = {
-  fan: ['', 'Тихо', 'Стандарт', 'Сильно', 'Турбо'],
-  water: ['Выкл.', 'Низкая', 'Средняя', 'Высокая'],
+  fan: ['', tr('Тихо'), tr('Стандарт'), tr('Сильно'), tr('Турбо')],
+  water: [tr('Выкл.'), tr('Низкая'), tr('Средняя'), tr('Высокая')],
 }
 const modes = [
-  ['wind', 'Сухая'],
-  ['droplet', 'Влажная'],
-  ['layers-2', 'Сухая + влажная'],
-  ['waves', 'По очереди'],
+  ['wind', tr('Сухая')],
+  ['droplet', tr('Влажная')],
+  ['layers-2', tr('Сухая + влажная')],
+  ['waves', tr('По очереди')],
 ]
 function settings() {
   $('#mode').innerHTML = modes
@@ -127,20 +127,20 @@ function mapView() {
   } else if (mapSrc) {
     const img = new Image()
     img.src = mapSrc
-    img.alt = offline.active ? 'План с Mac' : 'Карта из Xiaomi Home'
+    img.alt = offline.active ? tr('План с Mac') : tr('Карта из Xiaomi Home')
     plane.replaceChildren(img)
   } else plane.replaceChildren()
   $('#empty').hidden = !!(demo || mapSrc)
   $('.mapbar').hidden = !$('#empty').hidden
-  $('#title').textContent = demo ? 'Моя квартира' : 'Карта уборки'
+  $('#title').textContent = demo ? tr('Моя квартира') : tr('Карта уборки')
   $('#subtitle').textContent = some
     ? selected.length
-      ? 'Выбрано комнат · ' + selected.length
-      : 'Выберите комнаты'
+      ? tr('Выбрано комнат · ') + selected.length
+      : tr('Выберите комнаты')
     : demo
-      ? '67,6 м²  ·  5 комнат  ·  Демо-карта'
+      ? tr('67,6 м²  ·  5 комнат  ·  Демо-карта')
       : data.rooms?.length
-        ? 'Комнат · ' + data.rooms.length
+        ? tr('Комнат · ') + data.rooms.length
         : ''
   offline.paint()
   $$('#scope button').forEach((e) => e.classList.toggle('selected', (e.dataset.scope === 'some') === some))
@@ -165,7 +165,7 @@ function update() {
   const s = data.status,
     paused = s === 5,
     can = online && !busy && !armed && !awaiting && !authBusy
-  $('#status').textContent = online ? states[s] || 'Состояние ' + s : 'Нет связи'
+  $('#status').textContent = online ? states[s] || tr('Состояние ') + s : tr('Нет связи')
   studio.update(data, online, running(), some, selected)
   for (let k of ['mode', 'fan', 'water', 'times']) {
     $$('#' + k + ' button').forEach((e) => {
@@ -177,7 +177,7 @@ function update() {
   }
   $('#go').innerHTML =
     icon(running() ? 'pause' : 'play') +
-    (running() ? 'Пауза' : paused && !some ? 'Продолжить' : 'Начать уборку')
+    (running() ? tr('Пауза') : paused && !some ? tr('Продолжить') : tr('Начать уборку'))
   $('#go').disabled = !can || (!running() && ((some && !selected.length) || ![1, 2, 3, 5, 9].includes(s)))
   $('#stop').disabled = !can || [1, 2, 9, 11].includes(s)
   $('#home').disabled = !can || [2, 6, 9, 11].includes(s)
@@ -185,31 +185,31 @@ function update() {
   $('#advanced').disabled = !can
   $('main').classList.toggle('analysisPage', current === 'insights')
   $('aside').inert = current === 'map' && (atlas.showingHistory || atlas.editing)
-  $('#badge').textContent = demo ? 'Демо' : online ? 'Wi-Fi' : 'Нет связи'
+  $('#badge').textContent = demo ? tr('Демо') : online ? 'Wi-Fi' : tr('Нет связи')
   $('#badge').classList.toggle('live', online && !demo)
-  $('#connect span').textContent = demo ? 'Подключить' : 'Подключение'
+  $('#connect span').textContent = demo ? tr('Подключить') : tr('Подключение')
   $$('#nav button').forEach((e) => {
     e.classList.toggle('selected', e.dataset.page === current)
     e.setAttribute('aria-pressed', String(e.dataset.page === current))
   })
   $$('.page').forEach((e) => (e.hidden = e.id !== current))
-  $('#arm').textContent = armed ? 'Выйти из режима' : 'Включить пульт'
+  $('#arm').textContent = armed ? tr('Выйти из режима') : tr('Включить пульт')
   $('#arm').disabled = busy || awaiting || !online || (!armed && !demo && ![1, 8].includes(s))
   $$('.pad button').forEach((e) => (e.disabled = !armed || (busy && e.dataset.dir !== 'stop')))
   $('#direction').textContent = armed
-    ? 'Пульт активен'
+    ? tr('Пульт активен')
     : demo
-      ? 'Демонстрация'
+      ? tr('Демонстрация')
       : s === 8
-        ? 'Пульт включён на роботе'
+        ? tr('Пульт включён на роботе')
         : s !== 1
-          ? 'Нужен режим ожидания'
-          : 'Пульт выключен'
+          ? tr('Нужен режим ожидания')
+          : tr('Пульт выключен')
   $('#items').innerHTML = [
-    ['brush', 'brush-cleaning', 'Основная щётка'],
-    ['side', 'fan', 'Боковая щётка'],
-    ['filter', 'wind', 'Фильтр'],
-    ['mop', 'droplets', 'Салфетки'],
+    ['brush', 'brush-cleaning', tr('Основная щётка')],
+    ['side', 'fan', tr('Боковая щётка')],
+    ['filter', 'wind', tr('Фильтр')],
+    ['mop', 'droplets', tr('Салфетки')],
   ]
     .map(([k, g, n]) => {
       const v = data[k],
@@ -228,13 +228,13 @@ function update() {
     })
     .join('')
   $('#device').textContent = demo
-    ? 'Демонстрационные данные. Подключите пылесос, чтобы увидеть его показания.'
+    ? tr('Демонстрационные данные. Подключите пылесос, чтобы увидеть его показания.')
     : profile().name +
       ' · ' +
       data.ip +
-      ' · Прошивка ' +
+      tr(' · Прошивка ') +
       (data.fw || '—') +
-      (data.faults?.length ? ' · Коды ошибок ' + data.faults.join(', ') : '')
+      (data.faults?.length ? tr(' · Коды ошибок ') + data.faults.join(', ') : '')
   fleet.paint()
   lanUI.paint()
   window.brain?.update()
@@ -242,7 +242,7 @@ function update() {
 }
 
 const invoke = (name, args = {}) =>
-  window.__TAURI__?.core?.invoke(name, args) ?? Promise.reject('Откройте приложение BlankClean на Mac.')
+  window.__TAURI__?.core?.invoke(name, args) ?? Promise.reject(tr('Откройте приложение BlankClean на Mac.'))
 const command = (op, value = 0, rooms = []) =>
   invoke('device', { op, value, rooms, ...(data.unit ? { unit: data.unit } : {}) })
 let toastTimer,
@@ -257,12 +257,12 @@ let toastTimer,
   tab = 'nearby'
 function toast(msg, timeout = 3500) {
   clearTimeout(toastTimer)
-  $('#toast').textContent = String(msg)
+  $('#toast').textContent = localizedError(msg)
   $('#toast').hidden = false
   toastTimer = setTimeout(() => ($('#toast').hidden = true), timeout)
 }
 function response(text) {
-  $('#response').textContent = String(text || '')
+  $('#response').textContent = localizedError(text || '')
 }
 function resetView() {
   dx = dy = 0
@@ -334,7 +334,7 @@ $$('[data-scope]').forEach(
   (b) =>
     (b.onclick = () => {
       if (b.dataset.scope === 'some' && !data.rooms?.length) {
-        toast('Робот пока не передал список комнат. Сохраните карту в Xiaomi Home.')
+        toast(tr('Робот пока не передал список комнат. Сохраните карту в Xiaomi Home.'))
         return
       }
       some = b.dataset.scope === 'some'
@@ -345,14 +345,14 @@ $$('[data-scope]').forEach(
 )
 const panel = $('#modal')
 async function tabTo(name) {
-  if (name === 'map' && !profile().map) return toast('Для этой модели пока нет декодера карты.')
+  if (name === 'map' && !profile().map) return toast(tr('Для этой модели пока нет декодера карты.'))
   if (name === 'remote' && !supports('drive')) return
   if (current === 'remote' && armed && name !== 'remote') {
     await run('exit')
     if (armed) return
   }
   if (name === 'engineering' && (busy || awaiting || authBusy)) {
-    toast('Дождитесь завершения команды.')
+    toast(tr('Дождитесь завершения команды.'))
     return
   }
   if (current === 'map' && name !== 'map') atlas.leave()
@@ -408,7 +408,7 @@ function simulate(op, v = 0, list = []) {
     return
   }
   if (op === 'locate') {
-    toast('Демо · Сигнал поиска')
+    toast(tr('Демо · Сигнал поиска'))
     return
   }
   if (op === 'home') {
@@ -473,25 +473,25 @@ async function poll(manual = false) {
     if (back) {
       if (fresh.relocated && atlas.editing) atlas.leave()
       const message = fresh.relocated
-        ? 'Робот найден по новому адресу. Связь восстановлена.'
-        : 'Связь восстановлена по Wi-Fi.'
+        ? tr('Робот найден по новому адресу. Связь восстановлена.')
+        : tr('Связь восстановлена по Wi-Fi.')
       if (panel.open) response(message)
       else toast(message)
       if (fresh.cloud) refreshMap()
     }
-    if (fresh.saveFailed) toast('Адрес изменился. Не удалось обновить запись в Связке ключей.')
+    if (fresh.saveFailed) toast(tr('Адрес изменился. Не удалось обновить запись в Связке ключей.'))
     if (changed) {
       selected = selected.filter((id) => data.rooms.some((r) => r.id === id))
       if (!data.rooms.length) some = false
       mapView()
     }
-    if (manual && !back) response('Получены свежие данные.')
-    if (data.faults?.length && data.status === 15) toast('Ошибка · ' + data.faults.join(', '), 5000)
+    if (manual && !back) response(tr('Получены свежие данные.'))
+    if (data.faults?.length && data.status === 15) toast(tr('Ошибка · ') + data.faults.join(', '), 5000)
     return true
   } catch (err) {
     if (epoch !== version || authBusy) return
     if (manual) response(err)
-    else if (online) toast('Нет ответа. Восстанавливаю связь по Wi-Fi…')
+    else if (online) toast(tr('Нет ответа. Восстанавливаю связь по Wi-Fi…'))
     if (online) engineering.connection(false)
     online = false
     lanUI.retry()
@@ -530,12 +530,12 @@ async function run(op, val = 0, ids = []) {
       armed = false
       data.status = 1
     }
-    if (!demo && dockNames[op]) toast('Команда станции принята')
-    if (!demo && op === 'locate') toast('Команда поиска принята')
+    if (!demo && dockNames[op]) toast(tr('Команда станции принята'))
+    if (!demo && op === 'locate') toast(tr('Команда поиска принята'))
     if (!demo && ['mode', 'water', 'fan', 'times'].includes(op)) data[op] = val
     if (!demo && ['start', 'stop', 'home', 'pause', 'resume'].includes(op)) {
       awaiting = true
-      toast('Команда принята. Обновляю статус…', 1500)
+      toast(tr('Команда принята. Обновляю статус…'), 1500)
     }
     ok = true
   } catch (err) {
@@ -606,8 +606,8 @@ window.addEventListener('blur', () => {
 })
 
 function mapMessage(msg) {
-  $('#empty p').textContent = msg
-  $('#loadMap').textContent = data.cloud ? 'Обновить карту' : 'Настроить подключение'
+  $('#empty p').textContent = localizedError(msg)
+  $('#loadMap').textContent = data.cloud ? tr('Обновить карту') : tr('Настроить подключение')
   $('#loadMap').disabled = mapBusy
 }
 async function refreshMap(manual = false) {
@@ -615,7 +615,7 @@ async function refreshMap(manual = false) {
   mapBusy = true
   const epoch = version
   clearTimeout(loadTimer)
-  mapMessage('Загружаю карту из Xiaomi Home…')
+  mapMessage(tr('Загружаю карту из Xiaomi Home…'))
   let msg = ''
   try {
     const { png, scene } = await invoke('fetch_map', { unit: data.unit })
@@ -629,7 +629,7 @@ async function refreshMap(manual = false) {
     if (version !== epoch) return
     msg = String(err)
     if (mapSrc) {
-      if (!offline.active) $('#subtitle').textContent = 'Последняя карта · обновление не удалось'
+      if (!offline.active) $('#subtitle').textContent = tr('Последняя карта · обновление не удалось')
       if (manual || msg.includes('истёк')) toast(msg)
     }
   } finally {
@@ -652,7 +652,7 @@ function cancelQR() {
   $('#qrPic').replaceChildren()
   $('#devices').replaceChildren()
   $('#getQR').disabled = false
-  $('#getQR').textContent = 'Получить QR-код'
+  $('#getQR').textContent = tr('Получить QR-код')
   invoke('cancel').catch(() => {})
 }
 function changeTab(next) {
@@ -669,15 +669,15 @@ function changeTab(next) {
 }
 function openPanel(add = false) {
   if (authBusy) {
-    toast('Проверяю подключение…')
+    toast(tr('Проверяю подключение…'))
     return
   }
   if (busy || armed || awaiting) {
-    toast('Завершите управление перед подключением.')
+    toast(tr('Завершите управление перед подключением.'))
     return
   }
   const pairing = demo || add
-  $('#modalTitle').textContent = pairing ? 'Добавить робота' : profile().name
+  $('#modalTitle').textContent = pairing ? tr('Добавить робота') : profile().name
   $('#pairing').hidden = !pairing
   $('#paired').hidden = pairing
   $('#forget').hidden = pairing || !savedLogin
@@ -710,24 +710,24 @@ async function readQR(epoch) {
     if (info?.qr) {
       let img = new Image()
       img.src = 'data:image/png;base64,' + info.qr
-      img.alt = 'QR-код Xiaomi Home'
+      img.alt = tr('QR-код Xiaomi Home')
       $('#qrPic').replaceChildren(img)
       $('#qrPic').hidden = false
-      response('Ожидаю подтверждения на телефоне…')
-      $('#getQR').textContent = 'Запросить новый код'
+      response(tr('Ожидаю подтверждения на телефоне…'))
+      $('#getQR').textContent = tr('Запросить новый код')
       $('#getQR').disabled = false
     }
     if (info?.devices) {
       $('#qrPic').hidden = true
-      response('Выберите робот. Если IP изменился, исправьте его перед подключением.')
+      response(tr('Выберите робот. Если IP изменился, исправьте его перед подключением.'))
       info.devices.forEach((d, i) => {
         const label = document.createElement('label'),
           ip = document.createElement('input'),
           b = document.createElement('button')
-        label.textContent = (d.name || 'Робот') + (d.model ? ' · ' + d.model : '')
+        label.textContent = (d.name || tr('Робот')) + (d.model ? ' · ' + d.model : '')
         ip.value = d.ip
-        ip.placeholder = 'IP-адрес'
-        b.textContent = d.supported === false ? 'Нет профиля для этой модели' : 'Подключить'
+        ip.placeholder = tr('IP-адрес')
+        b.textContent = d.supported === false ? tr('Нет профиля для этой модели') : tr('Подключить')
         if (d.supported === false) {
           b.disabled = true
           b.dataset.unsupported = '1'
@@ -752,7 +752,7 @@ $('#getQR').onclick = async () => {
   cancelQR()
   const epoch = authVersion
   $('#getQR').disabled = true
-  response('Запрашиваю QR-код у Xiaomi…')
+  response(tr('Запрашиваю QR-код у Xiaomi…'))
   try {
     await invoke('qr_begin', { region: $('#region').value })
     readQR(epoch)
@@ -814,9 +814,9 @@ async function pair(method, index = 0, ip = '', automatic = false, slot = null) 
   pausePanel(true)
   if (automatic) {
     update()
-    $('#badge').textContent = 'Вход…'
+    $('#badge').textContent = tr('Вход…')
   }
-  response('Проверяю модель и читаю состояние…')
+  response(tr('Проверяю модель и читаю состояние…'))
   try {
     const result = await invoke('pair', {
       method,
@@ -862,13 +862,13 @@ async function pair(method, index = 0, ip = '', automatic = false, slot = null) 
     else lanUI.localMap()
     toast(
       result.saveFailed
-        ? 'Подключено. Сохранить вход в Связке ключей не удалось.'
+        ? tr('Подключено. Сохранить вход в Связке ключей не удалось.')
         : automatic
-          ? profile().name + ' · соединение восстановлено'
-          : profile().name + ' · подключено',
+          ? profile().name + tr(' · соединение восстановлено')
+          : profile().name + tr(' · подключено'),
     )
   } catch (err) {
-    if ($('#fleetPanel').open) $('#fleetMsg').textContent = String(err)
+    if ($('#fleetPanel').open) $('#fleetMsg').textContent = localizedError(err)
     else if (!automatic) {
       response(err)
       if (demo && autoEnabled() && fleet.preferred()) retryLater()
@@ -896,8 +896,8 @@ $('#forget').onclick = async () => {
     savedLogin = false
     $('#autoLogin').checked = false
     $('#autoLogin').disabled = true
-    $('#loginInfo').textContent = 'Автовход отключён.'
-    response('Запись BlankClean удалена из Связки ключей.')
+    $('#loginInfo').textContent = tr('Автовход отключён.')
+    response(tr('Запись BlankClean удалена из Связки ключей.'))
   } catch (err) {
     response(err)
   }

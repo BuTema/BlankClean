@@ -20,15 +20,15 @@ window.confirmAction = (title, text) =>
   const panel = $('#advancedPanel'),
     msg = (t) => ($('#settingsResult').textContent = t)
   const specs = [
-    ['route', 'Маршрут', ['Быстрый', 'Обычный', 'Тщательный'], 1],
-    ['avoid', 'Обход препятствий', ['Меньше касаний', 'Больше охват'], 0],
-    ['carpet', 'Ковры', ['Автоматически', 'Объехать', 'Игнорировать', 'Пересечь'], 0],
-    ['volume', 'Громкость'],
-    ['boost', 'Усиление на коврах'],
-    ['first', 'Сначала ковры'],
-    ['deep', 'Глубокая чистка ковров'],
-    ['padSwing', 'Выдвигать салфетку'],
-    ['brushSwing', 'Выдвигать боковую щётку'],
+    ['route', tr('Маршрут'), [tr('Быстрый'), tr('Обычный'), tr('Тщательный')], 1],
+    ['avoid', tr('Обход препятствий'), [tr('Меньше касаний'), tr('Больше охват')], 0],
+    ['carpet', tr('Ковры'), [tr('Автоматически'), tr('Объехать'), tr('Игнорировать'), tr('Пересечь')], 0],
+    ['volume', tr('Громкость')],
+    ['boost', tr('Усиление на коврах')],
+    ['first', tr('Сначала ковры')],
+    ['deep', tr('Глубокая чистка ковров')],
+    ['padSwing', tr('Выдвигать салфетку')],
+    ['brushSwing', tr('Выдвигать боковую щётку')],
   ]
   const fields = new Map()
   const available = () => online && !authBusy && !busy && !awaiting && !armed && !engineering.reading
@@ -71,7 +71,7 @@ window.confirmAction = (title, text) =>
       row.append(field)
       if (data[key] == null) {
         field.disabled = true
-        header.textContent += ' · нет данных'
+        header.textContent += tr(' · нет данных')
       }
       fields.set(key, { field, initial: Number(data[key]) })
       grid.append(row)
@@ -83,7 +83,7 @@ window.confirmAction = (title, text) =>
     $('#spot').hidden = $('#spot').nextElementSibling.hidden = !supports('spot')
     $('#skip').hidden = $('#skipRoom').parentElement.hidden = !supports('skip')
     $('#skipRoom').replaceChildren(
-      new Option('Выберите комнату', ''),
+      new Option(tr('Выберите комнату'), ''),
       ...choices().map((r) => new Option(r.name, r.id)),
     )
     $('#skip').disabled = !running() || !choices().length
@@ -105,7 +105,7 @@ window.confirmAction = (title, text) =>
     return [
       modes[obj.mode - 1]?.[1],
       levels.fan[obj.fan],
-      obj.mode === 1 || obj.water == null ? null : 'Вода · ' + levels.water[obj.water],
+      obj.mode === 1 || obj.water == null ? null : tr('Вода · ') + levels.water[obj.water],
       obj.times == null ? null : obj.times + '×',
     ]
       .filter(Boolean)
@@ -136,10 +136,10 @@ window.confirmAction = (title, text) =>
         data[key] = typeof data[key] === 'boolean' ? Boolean(v) : v
         done++
       }
-      msg(demo ? 'Демо · применено изменений ' + done : 'Команд принято · ' + done)
+      msg(demo ? tr('Демо · применено изменений ') + done : tr('Команд принято · ') + done)
       return true
     } catch (e) {
-      msg('Принято ' + done + ' из ' + entries.length + '. ' + String(e))
+      msg(tr('Принято ') + done + tr(' из ') + entries.length + '. ' + localizedError(e))
       return false
     } finally {
       for (const n of panel.querySelectorAll('[data-locked]')) {
@@ -157,11 +157,11 @@ window.confirmAction = (title, text) =>
       const v = field.type === 'checkbox' ? Number(field.checked) : +field.value
       if (!field.disabled && v !== initial) entries.push([key, v])
     })
-    if (!entries.length) return msg('Нет изменений.')
+    if (!entries.length) return msg(tr('Нет изменений.'))
     if (await apply(entries)) settings()
   }
   function pane(name) {
-    msg(demo ? 'Демонстрация · без отправки команд' : '')
+    msg(demo ? tr('Демонстрация · без отправки команд') : '')
     $$('[data-pane]').forEach((b) => {
       b.classList.toggle('selected', b.dataset.pane === name)
       $('#' + b.dataset.pane).hidden = b.dataset.pane !== name
@@ -185,14 +185,14 @@ window.confirmAction = (title, text) =>
   }
   async function job(op, ids) {
     if (!available() || (op === 'skip' && (!running() || !ids.length)))
-      return msg('Проверьте состояние и выберите комнату.')
+      return msg(tr('Проверьте состояние и выберите комнату.'))
     if (
       !demo &&
       !(await confirmAction(
-        op === 'skip' ? 'Пропустить комнату?' : 'Запустить точечную уборку?',
+        op === 'skip' ? tr('Пропустить комнату?') : tr('Запустить точечную уборку?'),
         op === 'skip'
-          ? 'Выбрано · ' + choices().find((r) => r.id === ids[0])?.name
-          : 'Робот начнёт уборку рядом с собой.',
+          ? tr('Выбрано · ') + choices().find((r) => r.id === ids[0])?.name
+          : tr('Робот начнёт уборку рядом с собой.'),
       ))
     )
       return
@@ -216,7 +216,7 @@ window.confirmAction = (title, text) =>
       update()
       await command(op, 0, ids)
       engineering.ack(op, ids, true)
-      toast('Команда принята. Проверьте состояние пылесоса.')
+      toast(tr('Команда принята. Проверьте состояние пылесоса.'))
     } catch (e) {
       engineering.ack(op, ids, false)
       toast(e)
@@ -231,9 +231,9 @@ window.confirmAction = (title, text) =>
   $('#saveScene').onclick = () => {
     const name = $('#sceneName').value.trim(),
       rooms = $$('#sceneRooms button.chosen').map((n) => +n.dataset.pick)
-    if (!name) return msg('Введите название сценария.')
+    if (!name) return msg(tr('Введите название сценария.'))
     const { mode, fan, water, times } = data
-    if (![mode, fan, water, times].some(Number.isInteger)) return msg('Дождитесь загрузки всех настроек.')
+    if (![mode, fan, water, times].some(Number.isInteger)) return msg(tr('Дождитесь загрузки всех настроек.'))
     const row = {
       name,
       mode,
@@ -244,11 +244,11 @@ window.confirmAction = (title, text) =>
       labels: rooms.map((x) => choices().find((r) => r.id === x)?.name),
     }
     const scenes = getScenes()
-    if (scenes.length >= 50) return msg('Сохранено 50 сценариев. Удалите ненужные.')
+    if (scenes.length >= 50) return msg(tr('Сохранено 50 сценариев. Удалите ненужные.'))
     scenes.unshift(row)
     localStorage.setItem(localKey(), JSON.stringify(scenes))
     $('#sceneName').value = ''
-    msg('Сохранено · ' + (rooms.length ? row.labels.join(', ') : 'вся квартира'))
+    msg(tr('Сохранено · ') + (rooms.length ? row.labels.join(', ') : tr('вся квартира')))
     list()
   }
   function list() {
@@ -262,18 +262,18 @@ window.confirmAction = (title, text) =>
         strong = document.createElement('strong'),
         info = document.createElement('p')
       strong.textContent = s.name
-      info.textContent = (s.rooms.length ? s.labels.join(', ') : 'Вся квартира') + ' · ' + recipe(s)
+      info.textContent = (s.rooms.length ? s.labels.join(', ') : tr('Вся квартира')) + ' · ' + recipe(s)
       l.append(strong, info)
       const start = document.createElement('button')
-      start.textContent = 'Выбрать'
+      start.textContent = tr('Выбрать')
       start.onclick = async () => {
         if (s.rooms.some((id, i) => !choices().some((r) => r.id === id && r.name === s.labels[i])))
-          return msg('Комнаты изменились. Сохраните сценарий заново.')
+          return msg(tr('Комнаты изменились. Сохраните сценарий заново.'))
         if (
           !demo &&
           !(await confirmAction(
-            'Применить «' + s.name + '»?',
-            'Настройки будут отправлены пылесосу. Для запуска уборки нажмите основную кнопку отдельно.',
+            tr('Применить «') + s.name + '»?',
+            tr('Настройки будут отправлены пылесосу. Для запуска уборки нажмите основную кнопку отдельно.'),
           ))
         )
           return
@@ -292,14 +292,14 @@ window.confirmAction = (title, text) =>
           panel.close()
           mapView()
           tabTo('overview')
-          toast('Сценарий выбран · ' + s.name)
+          toast(tr('Сценарий выбран · ') + s.name)
         }
       }
       const del = document.createElement('button')
       del.innerHTML = icon('x')
-      del.title = 'Удалить сценарий'
+      del.title = tr('Удалить сценарий')
       del.onclick = async () => {
-        if (!(await confirmAction('Удалить сценарий?', s.name))) return
+        if (!(await confirmAction(tr('Удалить сценарий?'), s.name))) return
         scenes.splice(i, 1)
         localStorage.setItem(localKey(), JSON.stringify(scenes))
         list()

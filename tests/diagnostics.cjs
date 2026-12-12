@@ -5,7 +5,7 @@ const { pathToFileURL } = require('node:url')
 ;(async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME_BIN })
   try {
-    const p = await b.newPage({ viewport: { width: 935, height: 640 } })
+    const p = await b.newPage({ locale: 'ru-RU', viewport: { width: 935, height: 640 } })
     const issues = []
     p.on('pageerror', (err) => issues.push(err))
     await p.goto(pathToFileURL('ui/index.html').href)

@@ -1,0 +1,3 @@
+"NSLocalNetworkUsageDescription" = "BlankClean finds robot vacuums on your home network and uses Wi-Fi for control and status updates.";
+"NSMicrophoneUsageDescription" = "Listen for up to five seconds after you press Voice command in BlankClean.";
+"NSSpeechRecognitionUsageDescription" = "Recognize a short command for your vacuum on this Mac.";

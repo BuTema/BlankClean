@@ -8,7 +8,7 @@ const { chromium } = require('playwright'),
     executablePath: process.env.CHROME_BIN,
   })
   try {
-    const page = await b.newPage({ viewport: { width: 1150, height: 760 } })
+    const page = await b.newPage({ locale: 'ru-RU', viewport: { width: 1150, height: 760 } })
     const errors = []
     page.on('pageerror', (err) => errors.push(err))
     await page.goto(pathToFileURL('ui/index.html').href)

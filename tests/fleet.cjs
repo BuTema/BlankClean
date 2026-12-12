@@ -7,7 +7,7 @@ const { pathToFileURL } = require('node:url')
     args: ['--enable-unsafe-swiftshader'],
   })
   try {
-    const p = await b.newPage({ viewport: { width: 935, height: 640 } }),
+    const p = await b.newPage({ locale: 'ru-RU', viewport: { width: 935, height: 640 } }),
       errors = []
     p.on('pageerror', (e) => {
       errors.push(String(e))

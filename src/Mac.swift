@@ -32,6 +32,11 @@ private final class Desktop:NSObject,UNUserNotificationCenterDelegate {
     private let headline=NSTextField(labelWithString:"BlankClean")
     private let detail=NSTextField(labelWithString:"")
     private let button=NSButton(title:"Уборка",target:nil,action:nil)
+    private var english=false
+    private let dockButton=NSButton(title:"На базу",target:nil,action:nil)
+    private let mapButton=NSButton(title:"Карта",target:nil,action:nil)
+    private let ruMenu=["Открыть BlankClean","Показать или скрыть виджет","Карта уборки","Начать или приостановить","На базу","Голосовая команда","Завершить BlankClean"]
+    private let enMenu=["Open BlankClean","Toggle widget","Cleaning map","Start or pause","Return to dock","Voice command","Quit BlankClean"]
     private var live=false
     private var departure:Timer?
     private var last:Date = Date()
@@ -53,7 +58,7 @@ private final class Desktop:NSObject,UNUserNotificationCenterDelegate {
         menu.autoenablesItems=false
         state.isEnabled=false
         menu.addItem(state)
-        for (i,title) in ["Открыть BlankClean","Показать или скрыть виджет","Карта уборки","Начать или приостановить","На базу","Голосовая команда","Завершить BlankClean"].enumerated(){
+        for (i,title) in ruMenu.enumerated(){
             if [0,3,6].contains(i){menu.addItem(.separator())}
             let item=NSMenuItem(title:title,action:#selector(action(_:)),keyEquivalent:"")
             item.target=self;item.tag=i+1;menu.addItem(item)
@@ -111,7 +116,7 @@ private final class Desktop:NSObject,UNUserNotificationCenterDelegate {
         detail.font = .systemFont(ofSize:12)
         detail.textColor = .secondaryLabelColor
         v.addSubview(headline);v.addSubview(detail)
-        for (i,b) in [button,NSButton(title:"На базу",target:nil,action:nil),NSButton(title:"Карта",target:nil,action:nil)].enumerated(){
+        for (i,b) in [button,dockButton,mapButton].enumerated(){
             b.frame=NSRect(x:11+CGFloat(i)*89,y:16,width:88,height:33)
             b.bezelStyle = .rounded;b.target=self;b.action=#selector(action(_:));b.tag=[4,5,3][i]
             v.addSubview(b)
@@ -126,13 +131,18 @@ private final class Desktop:NSObject,UNUserNotificationCenterDelegate {
         let text=m["text"] as? String ?? ""
         switch m["kind"] as? String {
         case "state":
+            english=m["language"] as? String == "en"
+            let titles=english ? enMenu : ruMenu
+            for item in menu.items where (1...titles.count).contains(item.tag) { item.title=titles[item.tag-1] }
+            dockButton.title=english ? "Dock" : "На базу"
+            mapButton.title=english ? "Map" : "Карта"
             live=m["live"] as? Bool ?? false
             state.title=text
             headline.stringValue=m["short"] as? String ?? text
             headline.toolTip=text
             detail.stringValue=m["detail"] as? String ?? ""
             status.button?.title=live ? " "+(m["charge"] as? String ?? "") : ""
-            button.title=(m["playing"] as? Bool == true) ? "Пауза":"Уборка"
+            button.title=(m["playing"] as? Bool == true) ? (english ? "Pause":"Пауза"):(english ? "Clean":"Уборка")
         case "widget":toggle()
         case "voice": listen()
         case "endVoice": stopVoice()
@@ -173,7 +183,7 @@ private final class Desktop:NSObject,UNUserNotificationCenterDelegate {
             AVCaptureDevice.requestAccess(for:.audio){ allowed in
                 DispatchQueue.main.async {
                     guard id==self.recognitionID else{return}
-                    guard allowed, let r=SFSpeechRecognizer(locale:Locale(identifier:"ru-RU")),r.isAvailable,r.supportsOnDeviceRecognition else{self.send("speechError");return}
+                    guard allowed, let r=SFSpeechRecognizer(locale:Locale(identifier:self.english ? "en-US":"ru-RU")),r.isAvailable,r.supportsOnDeviceRecognition else{self.send("speechError");return}
                     self.recognizer=r
                     let request=SFSpeechAudioBufferRecognitionRequest()
                     request.requiresOnDeviceRecognition=true;request.shouldReportPartialResults=true

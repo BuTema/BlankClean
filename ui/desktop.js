@@ -1,13 +1,13 @@
 window.macUI = (() => {
   const native = window.__TAURI__?.event
   const send = (kind, text = '', other = {}) => {
-    if (!platform.isMac && kind !== "notice") return
+    if (!platform.isMac && kind !== 'notice') return
     if (!native) {
-      if (kind === 'widget' || kind === 'voice') $('#macMsg').textContent = 'Откройте приложение macOS.'
+      if (kind === 'widget' || kind === 'voice') $('#macMsg').textContent = tr('Откройте приложение macOS.')
       return
     }
-    invoke('desktop', { message: { kind, text, ...other } }).catch(() =>
-      toast('Не удалось выполнить системное действие.'),
+    invoke('desktop', { message: { kind, text, language: bcLanguage, ...other } }).catch(() =>
+      toast(tr('Не удалось выполнить системное действие.')),
     )
   }
   const dialog = $('#macPanel'),
@@ -28,30 +28,32 @@ window.macUI = (() => {
     }
     $('#away').disabled = demo
     const status =
-      (demo ? 'Демо · ' : profile().name + (fleet.bots.size > 1 ? ' · ' + data.unit.slice(-4) : '') + ' · ') +
-      (online ? states[data.status] || 'Робот' : 'Нет связи')
+      (demo
+        ? tr('Демо · ')
+        : profile().name + (fleet.bots.size > 1 ? ' · ' + data.unit.slice(-4) : '') + ' · ') +
+      (online ? states[data.status] || tr('Робот') : tr('Нет связи'))
     const detail =
       (data.battery ?? '—') +
       '%  ·  ' +
-      (data.area == null ? '—' : (data.area / 100).toLocaleString('ru-RU')) +
-      ' м²  ·  ' +
+      (data.area == null ? '—' : (data.area / 100).toLocaleString(bcLocale)) +
+      tr(' м²  ·  ') +
       Math.floor((data.time || 0) / 60) +
-      ' мин'
+      tr(' мин')
     const hash = status + detail
     if (hash !== last) {
       send('state', status, {
         charge: (data.battery ?? '—') + '%',
         detail,
         short: demo
-          ? 'Демо'
-          : (states[data.status] || 'Робот') + (fleet.bots.size > 1 ? ' · ' + data.unit.slice(-4) : ''),
+          ? tr('Демо')
+          : (states[data.status] || tr('Робот')) + (fleet.bots.size > 1 ? ' · ' + data.unit.slice(-4) : ''),
         playing: running(),
         live: online && !demo,
       })
       if (!demo && online && read('alerts') && previous != null && previous !== data.status) {
-        if (data.status === 15) send('notice', 'Проверьте пылесос · ' + (data.faults || []).join(', '))
+        if (data.status === 15) send('notice', tr('Проверьте пылесос · ') + (data.faults || []).join(', '))
         if ([4, 16, 17, 6, 21].includes(previous) && [1, 2, 9].includes(data.status))
-          send('notice', 'Уборка завершена или остановлена. ' + detail)
+          send('notice', tr('Уборка завершена или остановлена. ') + detail)
       }
       last = hash
     }
@@ -66,7 +68,7 @@ window.macUI = (() => {
   $('#widget').onclick = () => send('widget')
   const speak = () => {
     if (!dialog.open) return
-    message('Готовлю микрофон…')
+    message(tr('Готовлю микрофон…'))
     send('voice')
   }
   $('#voice').onclick = speak
@@ -83,8 +85,10 @@ window.macUI = (() => {
         n.checked &&
         id === 'away' &&
         !(await confirmAction(
-          'Разрешить уборку по сигналу AWAY?',
-          'Свежая запись в Shortcuts/BlankClean.txt сможет запустить уборку всей квартиры без дальнейшего подтверждения, если робот на базе.',
+          tr('Разрешить уборку по сигналу AWAY?'),
+          tr(
+            'Свежая запись в Shortcuts/BlankClean.txt сможет запустить уборку всей квартиры без дальнейшего подтверждения, если робот на базе.',
+          ),
         ))
       ) {
         n.checked = false
@@ -93,7 +97,7 @@ window.macUI = (() => {
       const value = n.checked ? 'on' : 'off'
       localStorage.setItem(pref(k), value)
       if (k !== 'record') send(k, value)
-      message(n.checked ? 'Включено' : 'Выключено')
+      message(n.checked ? tr('Включено') : tr('Выключено'))
     }
     if (n.checked && k !== 'record') send(k, 'on')
   }
@@ -116,12 +120,12 @@ window.macUI = (() => {
     if (payload === 'denied') {
       $('#alerts').checked = false
       localStorage.setItem('bc.alerts', 'off')
-      message('Проверьте разрешение на уведомления в macOS.')
+      message(tr('Проверьте разрешение на уведомления в macOS.'))
       return
     }
     if (payload === 'speechError')
-      return message('Проверьте разрешения речи и микрофона и локальную диктовку на русском в macOS.')
-    if (payload === 'listening') return message('Слушаю до 5 секунд…')
+      return message(tr('Проверьте разрешения речи и микрофона и локальную диктовку на русском в macOS.'))
+    if (payload === 'listening') return message(tr('Слушаю до 5 секунд…'))
     if (payload === 'open') return
     if (payload === 'voice') {
       show()
@@ -158,6 +162,13 @@ window.macUI = (() => {
         .replace(/[.,!?]/g, '')
         .trim()
       const op = {
+        'start cleaning': 'start',
+        start: 'start',
+        pause: 'pause',
+        dock: 'home',
+        'return to dock': 'home',
+        map: 'map',
+        resume: 'resume',
         'начать уборку': 'start',
         начать: 'start',
         пауза: 'pause',
@@ -165,14 +176,19 @@ window.macUI = (() => {
         карта: 'map',
         продолжить: 'resume',
       }[words]
-      if (!op) return message('Команда не распознана. Попробуйте ещё раз.')
+      if (!op) return message(tr('Команда не распознана. Попробуйте ещё раз.'))
       dialog.close()
       payload = op
     }
     if (payload === 'map' && !document.querySelector('dialog[open]')) return tabTo('map')
-    if (blocked()) return toast('Закройте активное окно или режим управления и проверьте связь.')
+    if (blocked()) return toast(tr('Закройте активное окно или режим управления и проверьте связь.'))
     const op = payload === 'toggle' ? (running() ? 'pause' : data.status === 5 ? 'resume' : 'start') : payload
-    const label = { start: 'Начать уборку', home: 'На базу', resume: 'Продолжить', pause: 'Пауза' }[op]
+    const label = {
+      start: tr('Начать уборку'),
+      home: tr('На базу'),
+      resume: tr('Продолжить'),
+      pause: tr('Пауза'),
+    }[op]
     if (
       !label ||
       !supports(op) ||
@@ -181,35 +197,35 @@ window.macUI = (() => {
       (op === 'home' && $('#home').disabled) ||
       (op === 'start' && ![1, 2, 9].includes(data.status))
     )
-      return toast('Команда недоступна в этом состоянии.')
+      return toast(tr('Команда недоступна в этом состоянии.'))
     const v = version,
       st = data.status
     if (
       (await confirmAction(
         label + '?',
-        (demo ? 'Демонстрация · ' : profile().name + ' · ') +
-          (op === 'start' ? (some ? 'Выбрано комнат · ' + selected.length : 'Вся квартира') : label),
+        (demo ? tr('Демонстрация · ') : profile().name + ' · ') +
+          (op === 'start' ? (some ? tr('Выбрано комнат · ') + selected.length : tr('Вся квартира')) : label),
       )) &&
       v === version &&
       st === data.status &&
       !blocked()
     ) {
-      if (op === 'start' && some && !selected.length) return toast('Выберите комнаты.')
+      if (op === 'start' && some && !selected.length) return toast(tr('Выберите комнаты.'))
       run(op, 0, op === 'start' && some ? selected : [])
     }
   }
-  if(!platform.isMac){
-    let lastTick=Date.now()
-    setInterval(()=>{
-      const now=Date.now()
-      if (now-lastTick > 16000) lanUI.wake()
-      lastTick=now
-    },5000)
+  if (!platform.isMac) {
+    let lastTick = Date.now()
+    setInterval(() => {
+      const now = Date.now()
+      if (now - lastTick > 16000) lanUI.wake()
+      lastTick = now
+    }, 5000)
   }
   if (native)
     native
       .listen('desktop-action', (e) => action(e.payload))
-      .catch(() => toast('Проверьте доступ к меню Mac.'))
+      .catch(() => toast(tr('Проверьте доступ к меню Mac.')))
   update()
   return { update }
 })()

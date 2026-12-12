@@ -1,20 +1,32 @@
 const engineering = (() => {
+  // Only translate the built-in profile. Device-reported values stay intact.
+  for (const rows of [catalog.fields, catalog.actions]) {
+    for (const entry of rows) {
+      entry[1] = tr(entry[1])
+      if (rows === catalog.fields) {
+        entry[2] = tr(entry[2])
+        if (entry[4] && typeof entry[4] === 'object')
+          for (const k of Object.keys(entry[4])) entry[4][k] = tr(entry[4][k])
+        else if (typeof entry[4] === 'string') entry[4] = tr(entry[4])
+      } else if (typeof entry[3] === 'string') entry[3] = tr(entry[3])
+    }
+  }
   let fields = catalog.fields,
     actions = catalog.actions
-  const clock = (iso) => new Date(iso).toLocaleTimeString('ru-RU', { hour12: false })
+  const clock = (iso) => new Date(iso).toLocaleTimeString(bcLocale, { hour12: false })
   const now = () => new Date().toISOString()
   const table = $('#eng-lines'),
     filter = $('#eng-group'),
     search = $('#eng-search'),
     box = $('#gridbox')
   const notices = {
-    error: 'Код ошибки',
-    empty: 'Пустой ответ',
-    missing: 'Нет поля',
-    invalid: 'Неверный формат',
-    failed: 'Нет ответа',
-    skipped: 'Пропущено',
-    waiting: 'Нет замера',
+    error: tr('Код ошибки'),
+    empty: tr('Пустой ответ'),
+    missing: tr('Нет поля'),
+    invalid: tr('Неверный формат'),
+    failed: tr('Нет ответа'),
+    skipped: tr('Пропущено'),
+    waiting: tr('Нет замера'),
   }
   let view = 'props',
     snapshot = null,
@@ -89,20 +101,25 @@ const engineering = (() => {
     return Array.isArray(v) ? '[' + v.join(', ') + ']' : String(v)
   }
   function format(field, row) {
-    if (row.state !== 'ok') return notices[row.state] || 'Нет данных'
+    if (row.state !== 'ok') return notices[row.state] || tr('Нет данных')
     const [, , , key, unit] = field,
       v = row.value
-    if (key === 'charging' && v === 5) return 'Едет на зарядку'
-    if (key === 'charging' && v === 4) return 'Заряжен'
-    if (key === 'status') return states[v] || 'Код ' + v
-    if (unit === 'bool') return v === 1 || v === true ? 'Да' : v === 0 || v === false ? 'Нет' : 'Код ' + v
-    if (unit === 'area') return (v / 100).toLocaleString('ru-RU') + ' м²'
-    if (unit === 'time') return Math.floor(v / 60) + ' мин ' + (v % 60) + ' с'
+    if (key === 'charging' && v === 5) return tr('Едет на зарядку')
+    if (key === 'charging' && v === 4) return tr('Заряжен')
+    if (key === 'status') return states[v] || tr('Код ') + v
+    if (unit === 'bool')
+      return v === 1 || v === true ? tr('Да') : v === 0 || v === false ? tr('Нет') : tr('Код ') + v
+    if (unit === 'area') return (v / 100).toLocaleString(bcLocale) + tr(' м²')
+    if (unit === 'time') return Math.floor(v / 60) + tr(' мин ') + (v % 60) + tr(' с')
     if (unit === 'codes') {
       const active = v.filter((n) => n !== 0 && (modelId() !== baseModel || n !== 100027))
-      return active.length ? 'События · ' + active.length : v.includes(100027) ? 'Код станции¹' : 'Нет ошибок'
+      return active.length
+        ? tr('События · ') + active.length
+        : v.includes(100027)
+          ? tr('Код станции¹')
+          : tr('Нет ошибок')
     }
-    if (typeof unit === 'object') return unit[v] || 'Код ' + v
+    if (typeof unit === 'object') return unit[v] || tr('Код ') + v
     return valueString(v) + (unit ? ' ' + unit : '')
   }
   function mode(next) {
@@ -112,12 +129,12 @@ const engineering = (() => {
     box.scrollTop = 0
     const choices =
       view === 'props'
-        ? ['Все параметры', ...new Set(fields.map((f) => f[2])), 'Без данных', 'Изменились']
+        ? [tr('Все параметры'), ...new Set(fields.map((f) => f[2])), tr('Без данных'), tr('Изменились')]
         : view === 'actions'
-          ? ['Все команды', 'В приложении', 'По спецификации', 'Ответ получен']
-          : ['Все события', 'Опрос', 'Изменение', 'Команда', 'Связь']
+          ? [tr('Все команды'), tr('В приложении'), tr('По спецификации'), tr('Ответ получен')]
+          : [tr('Все события'), tr('Опрос'), tr('Изменение'), tr('Команда'), tr('Связь')]
     filter.replaceChildren(...choices.map((c) => textNode('option', c)))
-    search.placeholder = view === 'events' ? 'Поиск по событиям' : 'Поиск по названию или адресу'
+    search.placeholder = view === 'events' ? tr('Поиск по событиям') : tr('Поиск по названию или адресу')
     render()
   }
   function paintRows() {
@@ -126,14 +143,19 @@ const engineering = (() => {
     const headers =
       view === 'props'
         ? [
-            profile().kind === 'miio' ? 'Поле' : 'SIID.PIID',
-            'Параметр',
-            'Значение',
-            modelId() === baseModel ? 'Ответ' : 'В приложении',
+            profile().kind === 'miio' ? tr('Поле') : 'SIID.PIID',
+            tr('Параметр'),
+            tr('Значение'),
+            modelId() === baseModel ? tr('Ответ') : tr('В приложении'),
           ]
         : view === 'actions'
-          ? [profile().kind === 'miio' ? 'Метод' : 'SIID.AIID', 'Команда', 'Источник', 'В этом сеансе']
-          : ['Время', 'Событие', 'Описание']
+          ? [
+              profile().kind === 'miio' ? tr('Метод') : 'SIID.AIID',
+              tr('Команда'),
+              tr('Источник'),
+              tr('В этом сеансе'),
+            ]
+          : [tr('Время'), tr('Событие'), tr('Описание')]
     const head = document.createElement('tr')
     head.append(...headers.map((h) => textNode('th', h)))
     $('#eng-columns').replaceChildren(head)
@@ -154,8 +176,8 @@ const engineering = (() => {
         if (
           active &&
           active !== group &&
-          !(active === 'Без данных' && !ok) &&
-          !(active === 'Изменились' && changed)
+          !(active === tr('Без данных') && !ok) &&
+          !(active === tr('Изменились') && changed)
         )
           continue
         const warn =
@@ -173,20 +195,20 @@ const engineering = (() => {
       for (const [id, name, key, tab] of actions) {
         const ack = key && acks[key]
         if (
-          (active === 'В приложении' && !key) ||
-          (active === 'По спецификации' && key) ||
-          (active === 'Ответ получен' && !ack?.ok)
+          (active === tr('В приложении') && !key) ||
+          (active === tr('По спецификации') && key) ||
+          (active === tr('Ответ получен') && !ack?.ok)
         )
           continue
         const status = !key
-          ? 'Не проверялась'
+          ? tr('Не проверялась')
           : ack
             ? ack.ok
-              ? 'Принята'
-              : 'Не подтверждена'
-            : 'Не отправлялась'
+              ? tr('Принята')
+              : tr('Не подтверждена')
+            : tr('Не отправлялась')
         line(
-          [id, name, tab || 'Спецификация', status],
+          [id, name, tab || tr('Спецификация'), status],
           ['', '', '', ack ? (ack.ok ? 'response' : 'alert') : 'raw'],
         )
       }
@@ -198,33 +220,33 @@ const engineering = (() => {
     table.replaceChildren(fragment)
     $('#notfound').hidden = !!table.childElementCount
     $('#notfound').textContent =
-      q || active ? 'Нет совпадений. Измените поиск или фильтр.' : 'В этом сеансе ещё нет записей.'
+      q || active ? tr('Нет совпадений. Измените поиск или фильтр.') : tr('В этом сеансе ещё нет записей.')
   }
   function render() {
     const live = snapshot,
       good = live?.rows.filter((v) => v.state === 'ok').length || 0,
       total = fields.length
-    const stamp = live ? 'Замер в ' + clock(live.at) : 'Нет замеров'
+    const stamp = live ? tr('Замер в ') + clock(live.at) : tr('Нет замеров')
     const outdated = !demo && (!online || lastError)
     $('#measurement').classList.toggle('warning', !!outdated)
     $('#measurement').textContent = pending
-      ? 'Запрашиваю параметры по Wi-Fi…'
+      ? tr('Запрашиваю параметры по Wi-Fi…')
       : outdated
-        ? stamp + ' · ' + (lastError || 'Нет связи. Показаны прошлые данные.')
+        ? stamp + ' · ' + (lastError || tr('Нет связи. Показаны прошлые данные.'))
         : demo
-          ? 'Демо · Пример ответов, без подключения'
-          : stamp + ' · Только локальный опрос'
+          ? tr('Демо · Пример ответов, без подключения')
+          : stamp + tr(' · Только локальный опрос')
     $('#read').disabled = pending
-    $('#read span').textContent = pending ? 'Опрос…' : 'Обновить'
+    $('#read span').textContent = pending ? tr('Опрос…') : tr('Обновить')
     $('#read').classList.toggle('waiting', pending)
     $('#report').disabled = !live || pending
-    $('#source').textContent = demo ? 'Демонстрация' : online ? 'По Wi-Fi' : 'Связь потеряна'
+    $('#source').textContent = demo ? tr('Демонстрация') : online ? tr('По Wi-Fi') : tr('Связь потеряна')
     $('#source').classList.toggle('sim', demo || !online)
     const meta = [
-      ['Модель', live?.model || modelId()],
-      ['Прошивка', live?.firmware || (demo ? 'DEMO' : data.fw) || '—'],
-      ['Аппаратная версия', live?.hardware || '—'],
-      ['Wi-Fi · RSSI', live?.rssi != null ? live.rssi + ' дБм' : '—'],
+      [tr('Модель'), live?.model || modelId()],
+      [tr('Прошивка'), live?.firmware || (demo ? 'DEMO' : data.fw) || '—'],
+      [tr('Аппаратная версия'), live?.hardware || '—'],
+      ['Wi-Fi · RSSI', live?.rssi != null ? live.rssi + tr(' дБм') : '—'],
     ]
     $('#specs').replaceChildren(
       ...meta.map(([label, v]) => {
@@ -236,7 +258,7 @@ const engineering = (() => {
     $('#received').textContent = live ? good + ' / ' + total : '—'
     $('#valid').textContent = live ? good : '—'
     $('#missing').textContent = live ? total - good : '—'
-    $('#delay').textContent = live?.durationMs != null ? live.durationMs + ' мс' : '—'
+    $('#delay').textContent = live?.durationMs != null ? live.durationMs + tr(' мс') : '—'
     $('#bars').replaceChildren(
       ...fields.map(([id, name]) => {
         const row = live?.rows.find((r) => r.id === id)
@@ -252,17 +274,19 @@ const engineering = (() => {
     })
     let info = ''
     if (view === 'actions')
-      info =
-        'Список справочный. «Принята» означает ответ робота на вашу команду в этом сеансе. Опрос не выполняет команды.'
+      info = tr(
+        'Список справочный. «Принята» означает ответ робота на вашу команду в этом сеансе. Опрос не выполняет команды.',
+      )
     if (view === 'events')
-      info =
-        'Последние 120 событий этого сеанса. Подсветка в параметрах показывает изменения между двумя замерами.'
+      info = tr(
+        'Последние 120 событий этого сеанса. Подсветка в параметрах показывает изменения между двумя замерами.',
+      )
     if (
       modelId() === baseModel &&
       view === 'props' &&
       live?.rows.find((r) => r.id === '2.66')?.value?.includes(100027)
     )
-      info = '¹ Служебный код 100027 относится к баку станции. У штатной базы S40 Pro такого бака нет.'
+      info = tr('¹ Служебный код 100027 относится к баку станции. У штатной базы S40 Pro такого бака нет.')
     $('#eng-notice').hidden = !info
     $('#eng-notice').textContent = info
     paintRows()
@@ -271,7 +295,15 @@ const engineering = (() => {
     const next = { ...result, at: now() }
     changes.clear()
     const obtained = next.rows.filter((r) => r.state === 'ok').length
-    log('Опрос', (demo ? 'Демо · ' : '') + 'Получено ' + obtained + ' из ' + fields.length + ' параметров')
+    log(
+      tr('Опрос'),
+      (demo ? tr('Демо · ') : '') +
+        tr('Получено ') +
+        obtained +
+        tr(' из ') +
+        fields.length +
+        tr(' параметров'),
+    )
     if (snapshot)
       for (const field of fields) {
         const [id, name] = field
@@ -280,7 +312,7 @@ const engineering = (() => {
         if (a && b && JSON.stringify(a) !== JSON.stringify(b)) {
           changes.add(id)
           const show = (r) => (r.state === 'ok' ? valueString(r.value) : (r.code ?? notices[r.state]))
-          log('Изменение', name + ' · ' + show(a) + ' → ' + show(b))
+          log(tr('Изменение'), name + ' · ' + show(a) + ' → ' + show(b))
         }
       }
     window.brain?.diagnose(next)
@@ -313,8 +345,8 @@ const engineering = (() => {
       }
     } catch (err) {
       if (runId !== generation) return
-      lastError = 'Не удалось обновить. ' + String(err)
-      log('Связь', 'Нет свежих данных. Повторите опрос.')
+      lastError = tr('Не удалось обновить. ') + localizedError(err)
+      log(tr('Связь'), tr('Нет свежих данных. Повторите опрос.'))
     } finally {
       if (runId === generation) {
         pending = false
@@ -343,7 +375,7 @@ const engineering = (() => {
           Array.isArray(id) ? id.join('.') : id,
           item?.[1] || dockNames[key] || key,
           key,
-          item?.[3] || 'Станция',
+          item?.[3] || tr('Станция'),
         ]
       })
     }
@@ -365,11 +397,12 @@ const engineering = (() => {
     const a = actions.find((a) => a[2] === key)
     if (a) acks[key] = { at: now(), ok }
     const name =
-      a?.[1] || { fan: 'Мощность', water: 'Подача воды', times: 'Проходы', mode: 'Режим уборки' }[key]
-    if (name) log('Команда', name + ' · ' + (ok ? 'принята' : 'нет подтверждения'))
+      a?.[1] ||
+      { fan: tr('Мощность'), water: tr('Подача воды'), times: tr('Проходы'), mode: tr('Режим уборки') }[key]
+    if (name) log(tr('Команда'), name + ' · ' + (ok ? tr('принята') : tr('нет подтверждения')))
   }
   function connection(back) {
-    log('Связь', back ? 'Связь восстановлена' : 'Робот недоступен')
+    log(tr('Связь'), back ? tr('Связь восстановлена') : tr('Робот недоступен'))
     if (current === 'engineering') render()
   }
   $('.tabs').onclick = (e) => {
@@ -407,9 +440,9 @@ const engineering = (() => {
     text.select()
     try {
       if (!document.execCommand('copy')) await navigator.clipboard.writeText(text.value)
-      $('#copied').textContent = 'Отчёт скопирован'
+      $('#copied').textContent = tr('Отчёт скопирован')
     } catch {
-      $('#copied').textContent = 'Текст выделен. Нажмите ⌘C, чтобы скопировать.'
+      $('#copied').textContent = tr('Текст выделен. Нажмите ⌘C, чтобы скопировать.')
     }
   }
   mode('props')

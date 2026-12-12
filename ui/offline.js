@@ -8,9 +8,9 @@ const offline = (() => {
     generation = 0
   const key = () => 'plan.' + data.unit
   const label = (plan) =>
-    (plan.history ? 'Из истории' : plan.scene ? 'Копия' : 'Снимок') +
+    (plan.history ? tr('Из истории') : plan.scene ? tr('Копия') : tr('Снимок')) +
     ' · ' +
-    new Date(plan.at).toLocaleString('ru-RU', {
+    new Date(plan.at).toLocaleString(bcLocale, {
       day: '2-digit',
       month: '2-digit',
       year: '2-digit',
@@ -72,7 +72,7 @@ const offline = (() => {
       const plan = saved || (!currentMap && (await brain.lastPlan()))
       if (id === generation && plan && !currentMap) show(plan)
     } catch {
-      if (id === generation) toast('Не удалось открыть план с Mac.')
+      if (id === generation) toast(tr('Не удалось открыть план с Mac.'))
     } finally {
       if (id === generation) {
         pending = false
@@ -90,33 +90,34 @@ const offline = (() => {
     $('#planTools').hidden = demo || !mapSrc
     if (visible && !demo) {
       const info = $('#subtitle')
-      info.textContent = label(visible) + (some ? '  ·  Выбрано ' + selected.length : '  ·  Без обновлений')
+      info.textContent =
+        label(visible) + (some ? tr('  ·  Выбрано ') + selected.length : tr('  ·  Без обновлений'))
     }
   }
   function options() {
     const d = $('#mapOptions')
     if (!d.open) return
     $('#planStatus').textContent = saved
-      ? label(saved) + ' · на этом Mac'
+      ? label(saved) + tr(' · на этом Mac')
       : visible?.history
-        ? label(visible) + ' · план из сохранённой уборки'
-        : 'Можно сохранить один план для этого робота. Он откроется автоматически при подключении.'
+        ? label(visible) + tr(' · план из сохранённой уборки')
+        : tr('Можно сохранить один план для этого робота. Он откроется автоматически при подключении.')
     $('#planNote').textContent =
       (currentMap
-        ? 'Чтобы видеть копию без облака, выключите «Карта из Xiaomi Home» в настройках подключения. '
-        : 'Подойдёт скриншот карты в PNG, JPEG или WebP до 10 МБ. ') +
-      'План хранится на этом Mac. Он не обновляется, выделение зон отключено.'
+        ? tr('Чтобы видеть копию без облака, выключите «Карта из Xiaomi Home» в настройках подключения. ')
+        : tr('Подойдёт скриншот карты в PNG, JPEG или WebP до 10 МБ. ')) +
+      tr('План хранится на этом Mac. Он не обновляется, выделение зон отключено.')
     $('#planCloud').hidden = !visible || !!currentMap
     $('#planCloud').textContent = data.cloud
-      ? 'Обновить из Xiaomi Home'
+      ? tr('Обновить из Xiaomi Home')
       : data.hasCloud
-        ? 'Настроить Xiaomi Home'
-        : 'Войти в Xiaomi Home'
+        ? tr('Настроить Xiaomi Home')
+        : tr('Войти в Xiaomi Home')
     $('#removePlan').hidden = !saved
     $('#pickPlan').hidden = !!currentMap
     $('#savePlan').hidden = !currentMap
-    $('#savePlan').textContent = saved ? 'Обновить копию на Mac' : 'Сохранить текущую карту'
-    $('#pickPlan').textContent = saved ? 'Заменить изображение…' : 'Выбрать изображение…'
+    $('#savePlan').textContent = saved ? tr('Обновить копию на Mac') : tr('Сохранить текущую карту')
+    $('#pickPlan').textContent = saved ? tr('Заменить изображение…') : tr('Выбрать изображение…')
     for (const id of ['pickPlan', 'savePlan', 'removePlan']) $('#' + id).disabled = pending
   }
   async function write(plan) {
@@ -128,10 +129,10 @@ const offline = (() => {
       if (
         saved &&
         !(await confirmAction(
-          plan ? 'Заменить копию?' : 'Удалить копию с Mac?',
-          'План этого робота в BlankClean будет ' +
-            (plan ? 'заменён.' : 'удалён.') +
-            ' Исходный файл и карта в Xiaomi Home сохранятся.',
+          plan ? tr('Заменить копию?') : tr('Удалить копию с Mac?'),
+          tr('План этого робота в BlankClean будет ') +
+            (plan ? tr('заменён.') : tr('удалён.')) +
+            tr(' Исходный файл и карта в Xiaomi Home сохранятся.'),
         ))
       )
         return
@@ -141,10 +142,10 @@ const offline = (() => {
       saved = plan
       if (!currentMap) show(plan)
       $('#mapOptions').close()
-      toast(plan ? 'План сохранён на этом Mac.' : 'Копия удалена с Mac.')
+      toast(plan ? tr('План сохранён на этом Mac.') : tr('Копия удалена с Mac.'))
     } catch {
       if (id === generation)
-        $('#planError').textContent = 'Не удалось изменить копию на Mac. Проверьте свободное место.'
+        $('#planError').textContent = tr('Не удалось изменить копию на Mac. Проверьте свободное место.')
     } finally {
       if (id === generation) {
         pending = false
@@ -174,7 +175,9 @@ const offline = (() => {
       if (id === generation && !currentMap && $('#mapOptions').open) await write({ src, at: Date.now() })
     } catch {
       if (id === generation)
-        $('#planError').textContent = 'Не удалось открыть файл. Выберите PNG, JPEG или WebP до 10 МБ и 40 Мп.'
+        $('#planError').textContent = tr(
+          'Не удалось открыть файл. Выберите PNG, JPEG или WebP до 10 МБ и 40 Мп.',
+        )
     }
   }
   function init() {

@@ -7,11 +7,11 @@ const writable = (key, v) =>
   !!profile()?.writes[key] &&
   (v === undefined || key === 'volume' || profile().writes[key].includes(v))
 const dockNames = {
-  dust: 'Очистить пылесборник',
-  wash: 'Промыть салфетки',
-  dry: 'Начать сушку',
-  stopWash: 'Остановить промывку',
-  stopDry: 'Остановить сушку',
+  dust: tr('Очистить пылесборник'),
+  wash: tr('Промыть салфетки'),
+  dry: tr('Начать сушку'),
+  stopWash: tr('Остановить промывку'),
+  stopDry: tr('Остановить сушку'),
 }
 const fleet = (() => {
   const byId = (id) => document.getElementById(id)
@@ -114,16 +114,22 @@ const fleet = (() => {
       b.innerHTML = icon('robot-vacuum') + '<strong></strong><small></small><span></span><em></em>'
       b.querySelector('strong').textContent = p.name
       b.querySelector('small').textContent = bot.sample
-        ? 'Пример устройства'
-        : (bot.slot ? 'Сохранён' : 'До закрытия') + ' · ' + bot.unit.slice(-4).toUpperCase()
+        ? tr('Пример устройства')
+        : (bot.slot ? tr('Сохранён') : tr('До закрытия')) + ' · ' + bot.unit.slice(-4).toUpperCase()
       b.querySelector('span').textContent = bot.sample
-        ? 'Посмотреть все профили'
+        ? tr('Посмотреть все профили')
         : bot.online
-          ? (states[bot.status] || 'Подключён') + ' · ' + bot.battery + '%'
+          ? (states[bot.status] || tr('Подключён')) + ' · ' + bot.battery + '%'
           : bot.live
-            ? 'Нет связи'
-            : 'Нажмите для подключения'
-      b.querySelector('em').textContent = bot.sample ? 'Демо' : on ? 'Выбран' : bot.online ? 'В сети' : ''
+            ? tr('Нет связи')
+            : tr('Нажмите для подключения')
+      b.querySelector('em').textContent = bot.sample
+        ? tr('Демо')
+        : on
+          ? tr('Выбран')
+          : bot.online
+            ? tr('В сети')
+            : ''
       b.onclick = async () => {
         if (authBusy) return
         if (bot.sample) return catalogPage()
@@ -131,7 +137,7 @@ const fleet = (() => {
           panel.close()
           return tabTo('overview')
         }
-        byId('fleetMsg').textContent = 'Подключаю ' + p.name + '…'
+        byId('fleetMsg').textContent = tr('Подключаю ') + p.name + '…'
         await pair(bot.live ? 'switch' : 'saved', 0, '', false, bot.live ? bot.unit : bot.slot)
       }
       list.append(b)
@@ -156,18 +162,18 @@ const fleet = (() => {
   )
   function describe(p) {
     return [
-      'Уборка',
-      p.actions.pause && 'Пауза',
-      'На базу',
-      p.writes.fan && 'Мощность',
-      p.writes.water && 'Подача воды',
-      p.map && 'Карта',
-      p.actions.rooms && 'Комнаты',
-      p.actions.zone && 'Зоны',
-      p.actions.drive && 'Пульт',
-      p.actions.dust && 'Станция',
-      p.read.brush && 'Ресурс',
-      p.actions.locate && 'Поиск',
+      tr('Уборка'),
+      p.actions.pause && tr('Пауза'),
+      tr('На базу'),
+      p.writes.fan && tr('Мощность'),
+      p.writes.water && tr('Подача воды'),
+      p.map && tr('Карта'),
+      p.actions.rooms && tr('Комнаты'),
+      p.actions.zone && tr('Зоны'),
+      p.actions.drive && tr('Пульт'),
+      p.actions.dust && tr('Станция'),
+      p.read.brush && tr('Ресурс'),
+      p.actions.locate && tr('Поиск'),
     ].filter(Boolean)
   }
   function choose(id) {
@@ -203,7 +209,7 @@ const fleet = (() => {
         return b
       }),
     )
-    if (!shown.length) target.textContent = 'Такого профиля пока нет.'
+    if (!shown.length) target.textContent = tr('Такого профиля пока нет.')
     choose(shown.includes(selectedModel) ? selectedModel : shown[0])
     target.scrollTop = 0
     target.querySelector('.selected')?.scrollIntoView({ block: 'nearest' })
@@ -220,7 +226,7 @@ const fleet = (() => {
   }
   function open(catalog = false) {
     if (authBusy || busy || armed || awaiting || atlas.editing || engineering.reading)
-      return toast('Дождитесь завершения управления.')
+      return toast(tr('Дождитесь завершения управления.'))
     panel.showModal()
     if (catalog) catalogPage()
     else owned()
@@ -257,7 +263,7 @@ const fleet = (() => {
     mapView()
     panel.close()
     update()
-    toast('Демо · команды остаются на Mac')
+    toast(tr('Демо · команды остаются на Mac'))
   }
   function paint() {
     const p = profile(),
@@ -271,7 +277,9 @@ const fleet = (() => {
     byId('brandName').textContent = many
       ? p.name.replace(/^Xiaomi (Robot Vacuum )?/, '') + ' · ' + shortId
       : 'BlankClean'
-    byId('fleetBtn').title = many ? 'Выбран ' + p.name + ' · ' + shortId + ' — Мои роботы' : 'Мои роботы'
+    byId('fleetBtn').title = many
+      ? tr('Выбран ') + p.name + ' · ' + shortId + tr(' — Мои роботы')
+      : tr('Мои роботы')
     byId('robotName').textContent = p.name
     $('.model h2').textContent = p.name
     const show = byId('showroom')
@@ -281,8 +289,10 @@ const fleet = (() => {
       show.hidden = original
       if (original) showroom.clear(show)
       else showroom.show(show, id)
-      byId('partsBtn').innerHTML = icon('scan') + (original ? 'Устройство' : 'Профиль')
-      byId('partsBtn').title = original ? 'Посмотреть устройство и датчики' : 'Посмотреть профиль робота'
+      byId('partsBtn').innerHTML = icon('scan') + (original ? tr('Устройство') : tr('Профиль'))
+      byId('partsBtn').title = original
+        ? tr('Посмотреть устройство и датчики')
+        : tr('Посмотреть профиль робота')
     }
     const hasMap = !!p.map
     for (const el of [byId('quickMap'), $('[data-page=map]'), byId('target')]) el.hidden = !hasMap
@@ -295,7 +305,8 @@ const fleet = (() => {
     byId('station').disabled = busy || !online || authBusy || armed || awaiting
     const action = running() ? 'pause' : data.status === 5 && !some ? 'resume' : 'start'
     byId('go').disabled ||= !supports(action)
-    if (!supports(action)) byId('go').textContent = running() ? 'Пауза недоступна' : 'Продолжение недоступно'
+    if (!supports(action))
+      byId('go').textContent = running() ? tr('Пауза недоступна') : tr('Продолжение недоступно')
     let visible = 0
     for (const k of ['mode', 'fan', 'water', 'times']) {
       const box = byId(k),
@@ -322,8 +333,8 @@ const fleet = (() => {
     byId('dockNote').textContent =
       profile().name +
       ' · ' +
-      (online ? states[data.status] || 'Неизвестный режим' : 'Нет связи') +
-      ' · Для запуска робот должен быть на базе.'
+      (online ? states[data.status] || tr('Неизвестный режим') : tr('Нет связи')) +
+      tr(' · Для запуска робот должен быть на базе.')
     byId('dockControls').replaceChildren(
       ...Object.entries(dockNames)
         .filter(([key]) => supports(key))
@@ -345,7 +356,7 @@ const fleet = (() => {
                 title + '?',
                 profile().name +
                   ' · ' +
-                  (demo ? 'Только демонстрация' : 'Команда будет отправлена на станцию.'),
+                  (demo ? tr('Только демонстрация') : tr('Команда будет отправлена на станцию.')),
               ))
             )
               return
@@ -354,7 +365,7 @@ const fleet = (() => {
             if (demo) {
               data.status = key.startsWith('stop') ? 9 : 14
               update()
-              toast('Демо · ' + title)
+              toast(tr('Демо · ') + title)
               return
             }
             await run(key)
@@ -363,7 +374,7 @@ const fleet = (() => {
         }),
     )
   }
-  byId('catalogTab').textContent = 'Профили · ' + keys.length
+  byId('catalogTab').textContent = tr('Профили · ') + keys.length
   byId('fleetBtn').onclick = byId('myBots').onclick = () => open()
   byId('seeProfile').onclick = () => open(true)
   byId('ownedTab').onclick = owned

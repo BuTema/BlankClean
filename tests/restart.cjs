@@ -4,7 +4,7 @@ const { pathToFileURL } = require('node:url')
 ;(async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME_BIN })
   try {
-    const p = await b.newPage(),
+    const p = await b.newPage({ locale: 'ru-RU' }),
       errors = []
     p.on('pageerror', (err) => errors.push(err))
     await p.addInitScript(() => {

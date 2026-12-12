@@ -11,7 +11,7 @@ const showroom = (() => {
     } catch {
       const icon = document.createElement('img')
       icon.src = 'robot.svg'
-      icon.alt = 'Робот-пылесос'
+      icon.alt = tr('Робот-пылесос')
       el.append(icon)
       return
     }
@@ -102,7 +102,7 @@ const showroom = (() => {
     const canvas = renderer.domElement
     el.append(canvas)
     renderer.setPixelRatio(Math.min(2, devicePixelRatio))
-    canvas.setAttribute('aria-label', 'Условная 3D-модель. Тяните для поворота.')
+    canvas.setAttribute('aria-label', tr('Условная 3D-модель. Тяните для поворота.'))
     let angle = tower ? -0.49 : -0.67,
       start = null
     const draw = () => {

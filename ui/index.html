@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>BlankClean 1.0.0</title>
+    <script defer src="english.js"></script>
+    <script defer src="language.js"></script>
     <script defer src="platform.js"></script>
     <script defer src="icons.js"></script>
     <script defer src="studio.js"></script>
@@ -42,7 +44,7 @@
         ><button data-page="engineering" title="Инженерный режим"><i>cpu</i>Диагностика</button>
       </nav>
       <div class="account">
-        <button id="mac" title="Интеграция с macOS" aria-label="Интеграция с macOS"><i>monitor</i></button
+        <button id="mac" title="Настройки приложения" aria-label="Настройки приложения"><i>monitor</i></button
         ><button id="theme" title="Тёмная тема" aria-label="Тёмная тема"><i>moon</i></button
         ><span id="badge">Демо</span><button id="connect"><i>wifi</i><span>Подключить</span></button>
       </div>
@@ -400,6 +402,14 @@
         <h2>BlankClean на Mac</h2>
         <button class="dismiss" aria-label="Закрыть"><i>x</i></button>
       </div>
+      <div id="languageBar">
+        <label for="language">Язык интерфейса</label>
+        <select id="language" lang="en" aria-label="Language / Язык">
+          <option value="ru" lang="ru">Русский</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <p id="languageResult" role="status" hidden></p>
       <p>Меню с круглым значком работает, пока приложение открыто. Окно можно свернуть.</p>
       <div class="dialogButtons">
         <button id="widget"><i>panels-top-left</i>Мини-виджет</button

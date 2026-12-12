@@ -12,6 +12,7 @@
 <key>CFBundleIconFile</key><string>BlankClean</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>CFBundleLocalizations</key><array><string>en</string><string>ru</string></array>
 <key>CFBundleDevelopmentRegion</key><string>ru</string>
 <key>NSBonjourServices</key><array><string>_miio._udp</string></array>
 <key>NSLocalNetworkUsageDescription</key><string>BlankClean ищет роботов в домашней сети и подключается к ним по Wi-Fi для управления и проверки состояния.</string>

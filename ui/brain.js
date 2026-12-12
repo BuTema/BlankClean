@@ -3,8 +3,8 @@ window.brain = (() => {
   const now = () => Date.now(),
     day = 86400000,
     num = (n, unit = '', digits = 1) =>
-      Number.isFinite(n) ? Number(n.toFixed(digits)).toLocaleString('ru-RU') + unit : '—'
-  const date = (t) => new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+      Number.isFinite(n) ? Number(n.toFixed(digits)).toLocaleString(bcLocale) + unit : '—'
+  const date = (t) => new Date(t).toLocaleDateString(bcLocale, { day: 'numeric', month: 'short' })
   const median = (values) => {
     const a = values.filter(Number.isFinite).sort((a, b) => a - b)
     return a.length ? (a[Math.floor(a.length / 2)] + a[Math.floor((a.length - 1) / 2)]) / 2 : null
@@ -46,7 +46,7 @@ window.brain = (() => {
         JSON.stringify({ ledger, active }, (k, v) => (k === 'stopPoints' ? undefined : v)),
       )
     } catch {
-      toast('Не удалось сохранить историю на Mac.')
+      toast(tr('Не удалось сохранить историю на Mac.'))
     }
   }
   function storeMap(id, op, value) {
@@ -125,7 +125,7 @@ window.brain = (() => {
               update()
             } else if (scope === unit) storeMap(id, 'delete').catch(() => {})
           })
-          .catch(() => toast('Для маршрута не хватило места. Сводка сохранена.'))
+          .catch(() => toast(tr('Для маршрута не хватило места. Сводка сохранена.')))
       }
       for (const old of ledger.slice(20))
         if (old.route) {
@@ -204,7 +204,7 @@ window.brain = (() => {
             active.stopPoints ??= []
             active.stopPoints.push(p.slice(0, 2))
           }
-          toast('Положение на карте долго не меняется. Проверьте пылесос и актуальность карты.')
+          toast(tr('Положение на карте долго не меняется. Проверьте пылесос и актуальность карты.'))
         }
       } else {
         active.stillSince = null
@@ -222,7 +222,7 @@ window.brain = (() => {
   function chart(parent, values, color = '#187af5', timeLabels = []) {
     const valid = values.filter(Number.isFinite)
     if (!valid.length) {
-      line(parent, 'p', 'Появится после первого замера', 'noData')
+      line(parent, 'p', tr('Появится после первого замера'), 'noData')
       return
     }
     const high = Math.max(...valid),
@@ -295,10 +295,10 @@ window.brain = (() => {
     const stats = $('#scores')
     stats.replaceChildren()
     for (const [k, v] of [
-      ['Завершено', String(past.length)],
-      ['Площадь', num(ledger.reduce((a, r) => a + r.area, 0) / 100, ' м²')],
-      ['Темп сейчас', num(pace, ' м²/ч')],
-      ['Расход заряда', num(active?.area > 100 ? eff(active) : use, ' %/м²', 2)],
+      [tr('Завершено'), String(past.length)],
+      [tr('Площадь'), num(ledger.reduce((a, r) => a + r.area, 0) / 100, tr(' м²'))],
+      [tr('Темп сейчас'), num(pace, tr(' м²/ч'))],
+      [tr('Расход заряда'), num(active?.area > 100 ? eff(active) : use, tr(' %/м²'), 2)],
     ]) {
       const tile = line(stats, 'div', '', 'tile')
       line(tile, 'p', k)
@@ -313,15 +313,15 @@ window.brain = (() => {
         )
       : null
     $('#estimate').textContent = has
-      ? (doing ? 'Осталось ≈ ' : 'Обычно ≈ ') + Math.max(1, predicted) + ' мин'
-      : 'Собираю данные'
+      ? (doing ? tr('Осталось ≈ ') : tr('Обычно ≈ ')) + Math.max(1, predicted) + tr(' мин')
+      : tr('Собираю данные')
     $('#forecast').textContent = has
-      ? 'По похожим уборкам (' +
+      ? tr('По похожим уборкам (') +
         peer.length +
-        '). Типичная площадь ' +
-        num(area / 100, ' м²') +
-        '. Линия показывает длительность в минутах.'
-      : 'Для прогноза нужны две полные уборки того же типа и режима. Оставьте приложение открытым.'
+        tr('). Типичная площадь ') +
+        num(area / 100, tr(' м²')) +
+        tr('. Линия показывает длительность в минутах.')
+      : tr('Для прогноза нужны две полные уборки того же типа и режима. Оставьте приложение открытым.')
     $('#spark').replaceChildren()
     if (peer.length)
       chart(
@@ -344,8 +344,11 @@ window.brain = (() => {
       line(row, 'p', body)
     }
     if (active?.stalled)
-      note('Положение не меняется', 'Проверьте, не застрял ли робот. Карта может обновляться с задержкой.')
-    if (data.faults?.length && data.status === 15) note('Ошибка устройства', data.faults.join(', '))
+      note(
+        tr('Положение не меняется'),
+        tr('Проверьте, не застрял ли робот. Карта может обновляться с задержкой.'),
+      )
+    if (data.faults?.length && data.status === 15) note(tr('Ошибка устройства'), data.faults.join(', '))
     if (
       doing &&
       has &&
@@ -353,14 +356,14 @@ window.brain = (() => {
       data.battery != null &&
       (use * Math.max(0, area - data.area)) / 100 > data.battery - 15
     )
-      note('Возможна подзарядка', 'По прошлым уборкам до конца маршрута может не хватить заряда.')
+      note(tr('Возможна подзарядка'), tr('По прошлым уборкам до конца маршрута может не хватить заряда.'))
     if (has && pace && data.time > 90)
       note(
-        'Темп уборки',
+        tr('Темп уборки'),
         Math.abs(Math.round((pace / speed - 1) * 100)) +
           '% ' +
-          (pace >= speed ? 'выше' : 'ниже') +
-          ' обычного для этого режима.',
+          (pace >= speed ? tr('выше') : tr('ниже')) +
+          tr(' обычного для этого режима.'),
       )
     if (past.length >= 3) {
       const stats = [1, 2, 3, 4]
@@ -372,18 +375,19 @@ window.brain = (() => {
         .sort((a, b) => a[1] - b[1])
       if (stats.length >= 2)
         note(
-          'Меньший расход заряда',
-          modes[stats[0][0] - 1][1] + ' · ' + num(stats[0][1], ' %/м²', 2) + ' по истории.',
+          tr('Меньший расход заряда'),
+          modes[stats[0][0] - 1][1] + ' · ' + num(stats[0][1], tr(' %/м²'), 2) + tr(' по истории.'),
         )
     }
     const stops = ledger.slice(0, 10).reduce((n, r) => n + (r.stops || 0), 0)
-    if (stops) note('Возможные задержки', 'За последние сеансы отмечено остановок или ошибок · ' + stops)
+    if (stops)
+      note(tr('Возможные задержки'), tr('За последние сеансы отмечено остановок или ошибок · ') + stops)
     if (!notes.children.length)
       note(
-        'Наблюдение',
+        tr('Наблюдение'),
         online
-          ? 'Оценки появятся по мере накопления данных на Mac.'
-          : 'Показаны последние данные до потери связи.',
+          ? tr('Оценки появятся по мере накопления данных на Mac.')
+          : tr('Показаны последние данные до потери связи.'),
       )
     const cmp = $('#modesCompare')
     cmp.replaceChildren()
@@ -395,8 +399,8 @@ window.brain = (() => {
       line(row, 'span', modes[i][1])
       const bar = line(row, 'div', '', 'paceBar')
       line(bar, 'b', '').style.width = ((speeds[i] || 0) / max) * 100 + '%'
-      line(row, 'strong', num(speeds[i], ' м²/ч'))
-      line(row, 'small', num(median(list.map(eff)), ' %/м²', 2))
+      line(row, 'strong', num(speeds[i], tr(' м²/ч')))
+      line(row, 'small', num(median(list.map(eff)), tr(' %/м²'), 2))
     })
     const wear = $('#wear')
     wear.replaceChildren()
@@ -405,10 +409,10 @@ window.brain = (() => {
       3600 /
       Math.max(1, Math.min(30, (now() - (past.at(-1)?.id || now())) / day))
     for (const [k, name] of [
-      ['brush', 'Основная щётка'],
-      ['side', 'Боковая щётка'],
-      ['filter', 'Фильтр'],
-      ['mop', 'Салфетки'],
+      ['brush', tr('Основная щётка')],
+      ['side', tr('Боковая щётка')],
+      ['filter', tr('Фильтр')],
+      ['mop', tr('Салфетки')],
     ]) {
       const row = line(wear, 'div', '', 'between partTime')
       const h = data[k + 'Hours']
@@ -416,17 +420,17 @@ window.brain = (() => {
       line(
         row,
         'strong',
-        num(h, ' ч') +
+        num(h, tr(' ч')) +
           (h != null && past.length >= 3 && daily > 0 ? ' · ≈ ' + date(now() + (day * h) / daily) : ''),
       )
     }
-    line(wear, 'p', 'Оценка по часам ресурса и частоте уборок за последние 30 дней.', 'note')
+    line(wear, 'p', tr('Оценка по часам ресурса и частоте уборок за последние 30 дней.'), 'note')
   }
   function history() {
     const list = $('#runs')
     list.replaceChildren()
     $('#clearHistory').disabled = demo || !ledger.length
-    if (!ledger.length) line(list, 'p', 'Нет записанных уборок. Записи появятся после завершения сеанса.')
+    if (!ledger.length) line(list, 'p', tr('Нет записанных уборок. Записи появятся после завершения сеанса.'))
     for (const r of ledger) {
       const row = line(list, 'div', '', 'runRow')
       line(
@@ -434,48 +438,48 @@ window.brain = (() => {
         'strong',
         date(r.id) +
           ' · ' +
-          new Date(r.id).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+          new Date(r.id).toLocaleTimeString(bcLocale, { hour: '2-digit', minute: '2-digit' }),
       )
       line(
         row,
         'span',
-        (modes[r.mode - 1]?.[1] || 'Уборка') +
-          (r.whole ? '' : ' · фрагмент') +
-          (r.stops ? ' · задержки ' + r.stops : ''),
+        (modes[r.mode - 1]?.[1] || tr('Уборка')) +
+          (r.whole ? '' : tr(' · фрагмент')) +
+          (r.stops ? tr(' · задержки ') + r.stops : ''),
       )
-      line(row, 'span', num(r.area / 100, ' м²', 2))
-      line(row, 'span', num(r.time / 60, ' мин', 0))
+      line(row, 'span', num(r.area / 100, tr(' м²'), 2))
+      line(row, 'span', num(r.time / 60, tr(' мин'), 0))
       line(row, 'span', num(r.used, ' %'))
       if (r.route) {
-        const b = line(row, 'button', '▶ Повтор')
+        const b = line(row, 'button', tr('▶ Повтор'))
         b.onclick = async () => {
           try {
             const g = demo ? atlas.sample : await storeMap(unit + '.' + r.id, 'get')
             if (g) atlas.history(g)
-            else toast('Маршрут недоступен.')
+            else toast(tr('Маршрут недоступен.'))
           } catch {
-            toast('Не удалось прочитать запись.')
+            toast(tr('Не удалось прочитать запись.'))
           }
         }
-      } else line(row, 'small', 'Без карты')
+      } else line(row, 'small', tr('Без карты'))
     }
   }
   function live() {
     const plot = $('#charts')
     plot.replaceChildren()
-    const time = (at) => new Date(at).toLocaleTimeString('ru-RU')
+    const time = (at) => new Date(at).toLocaleTimeString(bcLocale)
     $('#liveTime').textContent = online
-      ? 'Последний замер · ' +
+      ? tr('Последний замер · ') +
         time(Math.max(lastRead, diag.at(-1)?.at || 0, samples.at(-1)?.at || 0) || now())
-      : 'Нет связи'
+      : tr('Нет связи')
     for (const [label, k, m, u, series] of [
-      ['Заряд', 'battery', 1, ' %', samples],
-      ['Убрано', 'area', 0.01, ' м²', samples],
-      ['Мощность', 'fan', 1, ' / 4', samples],
-      ['Подача воды', 'water', 1, ' / 3', samples],
-      ['Время диагностики', 'delay', 1, ' мс', diag],
+      [tr('Заряд'), 'battery', 1, ' %', samples],
+      [tr('Убрано'), 'area', 0.01, tr(' м²'), samples],
+      [tr('Мощность'), 'fan', 1, ' / 4', samples],
+      [tr('Подача воды'), 'water', 1, ' / 3', samples],
+      [tr('Время диагностики'), 'delay', 1, tr(' мс'), diag],
       [
-        'Ответы диагностики',
+        tr('Ответы диагностики'),
         'ok',
         1,
         ' / ' +
@@ -507,10 +511,10 @@ window.brain = (() => {
     if (drawKey === key) return
     drawKey = key
     $('#brainSub').textContent = demo
-      ? 'Демо · примеры данных'
+      ? tr('Демо · примеры данных')
       : online
-        ? 'Расчёт на Mac · только записанные сеансы'
-        : 'Нет связи · последние показания'
+        ? tr('Расчёт на Mac · только записанные сеансы')
+        : tr('Нет связи · последние показания')
     for (const b of $$('[data-lens]')) {
       const on = b.dataset.lens === lens
       b.classList.toggle('selected', on)
@@ -522,8 +526,10 @@ window.brain = (() => {
     if (
       demo ||
       !(await window.confirmAction(
-        'Очистить историю?',
-        'Сводки и маршруты этого устройства будут удалены. Отдельно сохранённый план останется на Mac. Это действие необратимо.',
+        tr('Очистить историю?'),
+        tr(
+          'Сводки и маршруты этого устройства будут удалены. Отдельно сохранённый план останется на Mac. Это действие необратимо.',
+        ),
       ))
     )
       return

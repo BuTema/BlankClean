@@ -17,18 +17,18 @@ const lanUI = (() => {
     $('#rescan').disabled = looking || authBusy
     const count = hits.length
     $('#searchTitle').textContent = looking
-      ? 'Ищу устройства…'
+      ? tr('Ищу устройства…')
       : error
-        ? 'Поиск недоступен'
+        ? tr('Поиск недоступен')
         : count
-          ? 'Найдено в сети · ' + count
-          : 'Устройств пока не видно'
+          ? tr('Найдено в сети · ') + count
+          : tr('Устройств пока не видно')
     $('#searchHint').textContent = looking
-      ? 'Проверяю домашнюю сеть'
+      ? tr('Проверяю домашнюю сеть')
       : error ||
         (count
-          ? 'Локальное подключение без Xiaomi Cloud'
-          : 'Проверьте Wi-Fi робота и доступ приложения к локальной сети.')
+          ? tr('Локальное подключение без Xiaomi Cloud')
+          : tr('Проверьте Wi-Fi робота и доступ приложения к локальной сети.'))
     const list = $('#nearbyList')
     list.replaceChildren()
     if (looking) return
@@ -45,10 +45,10 @@ const lanUI = (() => {
         icon('robot-vacuum') +
         '<span><strong></strong><small></small></span><em></em>' +
         icon('chevron-right')
-      b.querySelector('strong').textContent = name || 'Устройство miIO'
+      b.querySelector('strong').textContent = name || tr('Устройство miIO')
       b.querySelector('small').textContent = entry.ip + ' · ' + entry.unit.slice(-4).toUpperCase()
       b.querySelector('em').textContent =
-        same && online ? 'Подключён' : known?.live || known?.slot ? 'Подключить' : 'Выбрать'
+        same && online ? tr('Подключён') : known?.live || known?.slot ? tr('Подключить') : tr('Выбрать')
       b.disabled = authBusy
       b.onclick = () => {
         if (authBusy) return
@@ -66,15 +66,17 @@ const lanUI = (() => {
         choice = entry
         $('#ip').value = entry.ip
         $('#tokenHelp').textContent =
-          (name || 'Устройство miIO') +
-          ' · Адрес уже заполнен. Введите токен, чтобы проверить модель и подключиться без Xiaomi Home.'
+          (name || tr('Устройство miIO')) +
+          tr(' · Адрес уже заполнен. Введите токен, чтобы проверить модель и подключиться без Xiaomi Home.')
         $('#token').focus()
       }
       list.append(b)
     }
     $('#localNote').textContent = count
-      ? 'Модель проверяется при подключении. Для нового устройства один раз понадобится токен miIO.'
-      : 'Если робот не отвечает на поиск, укажите его адрес и токен miIO вручную. Вход в Xiaomi Home не обязателен.'
+      ? tr('Модель проверяется при подключении. Для нового устройства один раз понадобится токен miIO.')
+      : tr(
+          'Если робот не отвечает на поиск, укажите его адрес и токен miIO вручную. Вход в Xiaomi Home не обязателен.',
+        )
   }
   function search(force = false) {
     if (force) response('')
@@ -95,7 +97,7 @@ const lanUI = (() => {
       })
       .catch((e) => {
         hits = []
-        error = String(e)
+        error = localizedError(e)
       })
       .finally(() => {
         lastSearch = Date.now()
@@ -109,8 +111,9 @@ const lanUI = (() => {
   function resetChoice() {
     choice = null
     $('#token').value = ''
-    $('#tokenHelp').textContent =
-      'Укажите локальный адрес и токен miIO. Управление и диагностика работают без входа в Xiaomi Home.'
+    $('#tokenHelp').textContent = tr(
+      'Укажите локальный адрес и токен miIO. Управление и диагностика работают без входа в Xiaomi Home.',
+    )
   }
   function chosen() {
     return choice && $('#ip').value.trim() === choice.ip ? choice.unit : null
@@ -118,31 +121,31 @@ const lanUI = (() => {
   function paint() {
     if (demo) {
       $('#badge').classList.remove('retrying')
-      if (!authBusy && hits.length) $('#connect span').textContent = 'Рядом · ' + hits.length
-      else if (!authBusy) $('#connect span').textContent = 'Подключить'
-      if (!authBusy && retries > 0) $('#badge').textContent = 'Повтор…'
+      if (!authBusy && hits.length) $('#connect span').textContent = tr('Рядом · ') + hits.length
+      else if (!authBusy) $('#connect span').textContent = tr('Подключить')
+      if (!authBusy && retries > 0) $('#badge').textContent = tr('Повтор…')
       return
     }
     $('#mapReport').hidden = modelId() !== baseModel
     $('#badge').classList.toggle('retrying', !online)
-    if (!online) $('#badge').textContent = polling ? 'Поиск…' : 'Нет связи'
+    if (!online) $('#badge').textContent = polling ? tr('Поиск…') : tr('Нет связи')
     if (!panel.open || $('#paired').hidden) return
     $('#connectionState').textContent = online
-      ? 'Подключён по Wi-Fi'
+      ? tr('Подключён по Wi-Fi')
       : polling
-        ? 'Восстанавливаю связь…'
-        : 'Повторю подключение автоматически'
+        ? tr('Восстанавливаю связь…')
+        : tr('Повторю подключение автоматически')
     $('#paired .lanStatus').classList.toggle('scanning', !online || polling)
     $('#pairedInfo').textContent = (data.ip || '') + ' · ' + (data.fw || '—')
     $('#refresh').disabled = authBusy || polling
     $('#loginInfo').textContent = savedLogin
-      ? 'При смене адреса BlankClean сам найдёт робота в домашней сети.'
-      : 'Для автовхода сохраните подключение в Связке ключей.'
+      ? tr('При смене адреса BlankClean сам найдёт робота в домашней сети.')
+      : tr('Для автовхода сохраните подключение в Связке ключей.')
     $('#mapSwitch').hidden = !data.hasCloud || !profile().map
     $('#mapAccess').checked = !!data.cloud
     $('#cloudInfo').textContent = data.cloud
-      ? 'Карта загружается через Xiaomi Home. Команды идут напрямую по Wi-Fi.'
-      : 'Только локальная сеть. BlankClean не обращается к Xiaomi Cloud.'
+      ? tr('Карта загружается через Xiaomi Home. Команды идут напрямую по Wi-Fi.')
+      : tr('Только локальная сеть. BlankClean не обращается к Xiaomi Cloud.')
   }
   const pref = (unit) => 'bc6.map.' + unit
   function saveMap(d) {
@@ -171,10 +174,10 @@ const lanUI = (() => {
   function localMap() {
     if (!profile().map) return
     mapMessage(
-      (data.rooms?.length && supports('rooms') ? 'Комнаты доступны по Wi-Fi. ' : '') +
-        'Откройте план с Mac или загрузите актуальную карту из Xiaomi Home.',
+      (data.rooms?.length && supports('rooms') ? tr('Комнаты доступны по Wi-Fi. ') : '') +
+        tr('Откройте план с Mac или загрузите актуальную карту из Xiaomi Home.'),
     )
-    $('#loadMap').textContent = data.hasCloud ? 'Настроить Xiaomi Home' : 'Войти в Xiaomi Home'
+    $('#loadMap').textContent = data.hasCloud ? tr('Настроить Xiaomi Home') : tr('Войти в Xiaomi Home')
   }
   async function toggleMap() {
     if (authBusy || demo) return
@@ -196,7 +199,7 @@ const lanUI = (() => {
         localMap()
         offline.restore()
       }
-      response(enabled ? 'Загрузка карты включена.' : 'Осталось только локальное подключение.')
+      response(enabled ? tr('Загрузка карты включена.') : tr('Осталось только локальное подключение.'))
     } catch (e) {
       response(e)
     } finally {
@@ -243,17 +246,17 @@ const lanUI = (() => {
     const unit = data.unit,
       out = $('#mapFields')
     $('#mapDiagnostics').showModal()
-    out.textContent = 'Читаю данные робота…'
+    out.textContent = tr('Читаю данные робота…')
     try {
       const answer = await invoke('plan_report', { unit })
       if (unit !== data.unit || !$('#mapDiagnostics').open) return
       out.replaceChildren()
       for (const [id, title] of [
-        [1, 'Карта'],
-        [4, 'Положение'],
-        [5, 'Управление картами'],
-        [6, 'Номер карты'],
-        [9, '3D-информация'],
+        [1, tr('Карта')],
+        [4, tr('Положение')],
+        [5, tr('Управление картами')],
+        [6, tr('Номер карты')],
+        [9, tr('3D-информация')],
       ]) {
         const row = document.createElement('p'),
           d = answer?.[id]
@@ -264,14 +267,14 @@ const lanUI = (() => {
           ' · ' +
           (d
             ? d.bytes +
-              ' Б · ' +
+              tr(' Б · ') +
               (d.keys.join(', ') ||
-                { list: 'список', object: 'объект', number: 'число', text: 'строка' }[d.kind])
-            : 'нет данных')
+                { list: tr('список'), object: tr('объект'), number: tr('число'), text: tr('строка') }[d.kind])
+            : tr('нет данных'))
         out.append(row)
       }
     } catch (err) {
-      out.textContent = String(err)
+      out.textContent = localizedError(err)
     }
   }
   function init() {

@@ -492,7 +492,7 @@ const atlas = (() => {
       broken = true
       setMode('live')
       sync()
-      toast('3D недоступно. Включён вид сверху.')
+      toast(tr('3D недоступно. Включён вид сверху.'))
       return
     }
     for (const k of ['heat', 'zone', 'replay']) {
@@ -541,13 +541,13 @@ const atlas = (() => {
     }
     hint(
       mode === 'zone'
-        ? 'Потяните мышью по полу, чтобы выделить зону'
+        ? tr('Потяните мышью по полу, чтобы выделить зону')
         : mode === 'heat'
-          ? 'Плотность проходов  ·  голубой → жёлтый → красный'
+          ? tr('Плотность проходов  ·  голубой → жёлтый → красный')
           : mode === 'replay'
             ? archive
-              ? 'Архив  ·  только просмотр'
-              : 'Повтор  ·  только просмотр'
+              ? tr('Архив  ·  только просмотр')
+              : tr('Повтор  ·  только просмотр')
             : '',
     )
     if (!broken) {
@@ -610,11 +610,11 @@ const atlas = (() => {
     box = valid ? [left, top, w, h] : null
     el('zoneConfirm').hidden = false
     el('zoneConfirm').querySelector('span').textContent = valid
-      ? ((w * h * frame.mm ** 2) / 1e6).toFixed(1) + ' м²'
-      : 'Выберите пол от 50 × 50 см'
+      ? ((w * h * frame.mm ** 2) / 1e6).toFixed(1) + tr(' м²')
+      : tr('Выберите пол от 50 × 50 см')
     el('sendZone').disabled =
       !valid || !online || busy || awaiting || (!demo && ![1, 2, 9].includes(data.status))
-    hint(!demo && ![1, 2, 9].includes(data.status) ? 'Нужен режим ожидания или зарядки' : '')
+    hint(!demo && ![1, 2, 9].includes(data.status) ? tr('Нужен режим ожидания или зарядки') : '')
   }
   stageEl.onpointerdown = (e) => {
     if (e.target.closest('button') || e.button !== 0) return
@@ -657,12 +657,12 @@ const atlas = (() => {
       [l, , , u] = frame.bounds,
       unit = frame.mm
     const area = [l + x * unit, u - (y + h) * unit, l + (x + w) * unit, u - y * unit].map(Math.round)
-    if (!demo && ![1, 2, 9].includes(data.status)) return toast('Проверьте состояние робота.')
+    if (!demo && ![1, 2, 9].includes(data.status)) return toast(tr('Проверьте состояние робота.'))
     if (
       !demo &&
       !(await window.confirmAction(
-        'Запустить уборку зоны?',
-        'Робот начнёт движение в выделенной области. Проверьте карту и освободите пол.',
+        tr('Запустить уборку зоны?'),
+        tr('Робот начнёт движение в выделенной области. Проверьте карту и освободите пол.'),
       ))
     )
       return
@@ -681,7 +681,7 @@ const atlas = (() => {
       some = false
       selected = []
       mapView()
-      toast(demo ? 'Демо · Уборка зоны' : 'Команда принята. Проверьте движение робота.')
+      toast(demo ? tr('Демо · Уборка зоны') : tr('Команда принята. Проверьте движение робота.'))
     } catch (err) {
       engineering.ack('zone', [], false)
       toast(err)
@@ -733,7 +733,7 @@ const atlas = (() => {
       if (!archive) {
         if (mode === 'zone') {
           setMode('live')
-          toast('Карта обновлена. Выделите зону снова.')
+          toast(tr('Карта обновлена. Выделите зону снова.'))
         }
         dirty = true
       }
@@ -762,7 +762,7 @@ const atlas = (() => {
       home()
     },
     history(g) {
-      if (broken) return toast('Для повтора требуется поддержка 3D.')
+      if (broken) return toast(tr('Для повтора требуется поддержка 3D.'))
       archive = g
       dirty = true
       tilted = true

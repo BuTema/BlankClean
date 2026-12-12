@@ -48,7 +48,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target/release
-          key: ${{ runner.os }}-${{ runner.arch }}-rust-${{ hashFiles('Cargo.lock') }}-${{ github.run_id }}
+          key: ${{ runner.os }}-${{ runner.arch }}-rust-${{ hashFiles('Cargo.lock') }}-v1
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-rust-${{ hashFiles('Cargo.lock') }}-
       - name: Cloud adapter and synthetic maps
@@ -70,6 +70,31 @@ jobs:
           ./node_modules/.bin/tauri build --ci -- --locked
           mkdir -p dist
           find target/release/bundle -type f \( -name '*.AppImage' -o -name '*.rpm' -o -name '*.deb' -o -name '*.msi' -o -name '*setup.exe' \) -exec cp {} dist/ \;
+      - name: Check macOS app resources
+        if: runner.os == 'macOS'
+        run: python tests/check_package.py build/BlankClean.app/Contents/Resources
+      - name: Check Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          test -s "$(find dist -name '*.AppImage' -print -quit)"
+          test -s "$(find dist -name '*.rpm' -print -quit)"
+          dpkg-deb -x dist/*.deb build/unpacked
+          app=$(find build/unpacked/usr/bin -maxdepth 1 -type f -executable -print -quit)
+          test -n "$app"
+          find build/unpacked/usr/lib -name CloudBridge -print
+          python tests/check_package.py build/unpacked/usr/lib/BlankClean
+      - name: Check Windows packages
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem dist/*.msi | Select-Object -First 1
+          if (-not (Test-Path dist/*setup.exe) -or -not $msi) { throw 'Missing Windows installer' }
+          $dir = Join-Path $env:RUNNER_TEMP 'extracted'
+          $proc = Start-Process msiexec.exe -ArgumentList @('/a', $msi.FullName, '/qn', "TARGETDIR=$dir") -PassThru -Wait
+          if ($proc.ExitCode -ne 0) { throw "MSI extraction failed ($($proc.ExitCode))" }
+          $app = Get-ChildItem $dir -Recurse -Filter 'blankclean.exe' | Select-Object -First 1
+          if (-not $app) { throw 'Missing Windows executable' }
+          python tests/check_package.py $app.DirectoryName
       - uses: actions/upload-artifact@v4
         with:
           name: BlankClean-${{ runner.os }}-${{ runner.arch }}

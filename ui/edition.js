@@ -72,4 +72,6 @@ Object.assign(english, {
   'Это устройство Dreamehome пока не поддерживается.': 'This Dreamehome device is not supported yet.',
   'Dreamehome не подтвердил команду. Проверьте состояние робота.':
     'Dreamehome did not confirm the command. Check the robot status.',
+  'Режим уборки можно менять только в ожидании или на базе.':
+    'The cleaning mode can only be changed while idle or docked.',
 })

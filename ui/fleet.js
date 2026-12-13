@@ -2,9 +2,34 @@ for (const [id, name] of Object.entries(dreameModels)) {
   models[id] = {
     name,
     kind: 'dreamehome',
-    actions: { start: [2, 1], pause: [2, 2], resume: [2, 1], stop: [4, 2], home: [3, 1] },
-    read: { status: [2, 1], battery: [3, 1], area: [4, 3], time: [4, 2], faults: [2, 2] },
-    writes: {},
+    actions: {
+      start: [2, 1],
+      pause: [2, 2],
+      resume: [2, 1],
+      stop: [4, 2],
+      home: [3, 1],
+      locate: [7, 1],
+      dust: [15, 1],
+      wash: [4, 4],
+      dry: [4, 4],
+      stopWash: [4, 4],
+      stopDry: [4, 4],
+    },
+    read: {
+      status: [2, 1],
+      battery: [3, 1],
+      area: [4, 3],
+      time: [4, 2],
+      faults: [2, 2],
+      fan: [4, 4],
+      mode: [4, 23],
+      water: [28, 1],
+      brush: [9, 2],
+      side: [10, 2],
+      filter: [11, 1],
+      mop: [18, 1],
+    },
+    writes: { mode: [1, 2, 3, 4], fan: [1, 2, 3, 4], water: [1, 2, 3] },
   }
 }
 const protocolName = (p) =>
@@ -366,7 +391,7 @@ const fleet = (() => {
             !busy &&
             !awaiting &&
             !authBusy &&
-            (key.startsWith('stop') ? [2, 9, 12, 14, 20] : [2, 9]).includes(data.status)
+            (key.startsWith('stop') ? [2, 7, 9, 12, 14, 20] : [2, 9]).includes(data.status)
           b.disabled = !valid()
           b.onclick = async () => {
             const epoch = version

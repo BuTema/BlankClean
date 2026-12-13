@@ -34,6 +34,13 @@ const { pathToFileURL } = require('node:url')
           rooms: [],
           cloud: false,
           hasCloud: false,
+          fan: 2,
+          mode: 3,
+          water: 2,
+          brush: 91,
+          side: 80,
+          filter: 55,
+          mop: 40,
         }
         window.activityCalls = []
         window.__TAURI__ = {
@@ -67,7 +74,8 @@ const { pathToFileURL } = require('node:url')
                 if (a.unit !== robot.unit || local) throw Error('wrong unit')
                 window.activityCalls.push(a.op)
                 if (a.op === 'poll' || a.op === 'refresh') return { ...robot }
-                robot.status = { start: 4, pause: 5, resume: 4, stop: 1, home: 6 }[a.op]
+                if (['fan', 'mode', 'water'].includes(a.op)) robot[a.op] = a.value
+                else robot.status = { start: 4, pause: 5, resume: 4, stop: 1, home: 6 }[a.op] ?? robot.status
               }
             },
           },
@@ -122,11 +130,9 @@ const { pathToFileURL } = require('node:url')
         '[data-page=map]',
         '[data-page=engineering]',
         '[data-page=remote]',
-        '#station',
-        '#advanced',
-        '#locate',
       ])
         assert(!(await p.isVisible(sel)), sel)
+      for (const sel of ['#station', '#locate', '#mode', '#fan', '#water']) assert(await p.isVisible(sel), sel)
       assert.equal(await p.textContent('#badge'), 'Dreamehome')
       await p.waitForTimeout(300)
       await shot('overview')
@@ -154,6 +160,23 @@ const { pathToFileURL } = require('node:url')
         'stop',
         'home',
       ])
+      for (const [sel, op] of [
+        ['#fan [data-value="4"]', 'fan'],
+        ['#water [data-value="3"]', 'water'],
+        ['#mode [data-value="1"]', 'mode'],
+        ['#locate', 'locate'],
+      ]) {
+        await p.waitForFunction(() => !busy && !awaiting)
+        await click(sel)
+        await p.waitForFunction((n) => !busy && activityCalls.includes(n), op)
+      }
+      assert.deepEqual(await p.evaluate(() => [data.fan, data.water, data.mode]), [4, 3, 1])
+      await p.waitForTimeout(900)
+      await shot('controls')
+      await click('[data-page=insights]')
+      await p.waitForTimeout(600)
+      await shot('care')
+      await click('[data-page=overview]')
       await click('#mac')
       await click('#privacyTab')
       await p.waitForFunction(() => $('#privacyLink').textContent === 'Dreamehome')

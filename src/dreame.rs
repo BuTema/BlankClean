@@ -110,17 +110,18 @@ pub fn device(state: &State, unit: &str, op: &str, value: u8, rooms: &[u32]) -> 
         *active = None;
         return Ok(Value::Null);
     }
-    if value != 0
-        || !rooms.is_empty()
-        || !matches!(
-            op,
-            "poll" | "refresh" | "start" | "resume" | "pause" | "home" | "stop"
-        )
-    {
+    let allowed = match op {
+        "fan" | "mode" => (1..=4).contains(&value),
+        "water" => (1..=3).contains(&value),
+        "poll" | "refresh" | "start" | "resume" | "pause" | "home" | "stop" | "locate" | "dust"
+        | "wash" | "dry" | "stopWash" | "stopDry" => value == 0,
+        _ => false,
+    };
+    if !allowed || !rooms.is_empty() {
         return Err(UNSUPPORTED.into());
     }
     lock(&state.gate)?.allow()?;
-    let result = exchange(login, json!({"op":op,"unit":unit}))?;
+    let result = exchange(login, json!({"op":op,"unit":unit,"value":value}))?;
     match op {
         "poll" | "refresh" if result["unit"] == unit && result["provider"] == "dreamehome" => {
             Ok(result)
@@ -181,6 +182,12 @@ fn selected_robot_only_and_no_unrequested_actions() {
         device(&state, "dh01", "drive", 0, &[]).unwrap_err(),
         UNSUPPORTED
     );
+    for (op, value) in [("fan", 0), ("fan", 5), ("water", 4), ("home", 1)] {
+        assert_eq!(
+            device(&state, "dh01", op, value, &[]).unwrap_err(),
+            UNSUPPORTED
+        );
+    }
     assert_eq!(device(&state, "dh01", "poll", 0, &[]).unwrap()["status"], 2);
     assert!(device(&state, "dh01", "home", 0, &[]).is_ok());
     lock(&state.gate).unwrap().blocked = true;

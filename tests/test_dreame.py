@@ -87,7 +87,7 @@ class Protocol(unittest.TestCase):
 
     def test_reject_stale_unknown_or_failed_commands_without_replay(self):
         d = self.transcript(ok({"result": {"code": -1}}))
-        for op, unit in (("home", "wrong"), ("locate", d["unit"]), ("select", d["unit"]),
+        for op, unit in (("home", "wrong"), ("drive", d["unit"]), ("select", d["unit"]),
                          ("home", d["unit"]), ("start", d["unit"])):
             with self.assertRaises(Failure):
                 self.robot.request({"op": op, "unit": unit})
@@ -141,6 +141,51 @@ class Protocol(unittest.TestCase):
         self.assertEqual([(p["siid"], p["aiid"]) for p in sent], list(expected.values()))
         self.client.disconnect.assert_called_once()
         self.http.close.assert_called_once()
+
+    def test_settings_station_and_consumables(self):
+        def rows(**values):
+            return [{"siid": s, "piid": p, "code": 0, "value": values[n]}
+                    for (s, p), (n, _) in dreame.FIELDS.items() if n in values]
+        # 0x02_0F_02: sweeping, with wash frequency and humidity packed above the mode.
+        raw = 0x020F02
+        state = rows(status=13, battery=80, fan=3, mode=raw, water=27, brush=91, side=80, filter=55, mop=40)
+        d = self.transcript()
+        self.api.send = Mock(return_value=state)
+        fresh = self.robot.poll(True)
+        self.assertEqual([fresh[k] for k in ("fan", "mode", "water", "brush", "side", "filter", "mop")],
+                         [4, 1, 3, 91, 80, 55, 40])
+        unit = d["unit"]
+        done = [{"code": 0}]
+
+        def sent(op, value, *replies):
+            self.robot.last = 0
+            self.api.send = Mock(side_effect=list(replies))
+            self.assertEqual(self.robot.request({"op": op, "unit": unit, "value": value}), {"ok": True})
+            self.assertIsNone(self.robot.last)
+            return self.api.send.call_args.args
+
+        self.api.did = DID
+        method, params = sent("fan", 2, done)
+        self.assertEqual((method, params[0]["siid"], params[0]["piid"], params[0]["value"]),
+                         ("set_properties", 4, 4, 1))
+        self.assertEqual(sent("water", 1, done)[1][0]["value"], 5)
+        method, params = sent("mode", 3, rows(mode=raw), done)
+        self.assertEqual(params[0]["value"], 0x020F00, "only the mode bits may change")
+        for op, value in (("dust", []), ("wash", "2,1"), ("dry", "3,1"), ("stopWash", "1,0"), ("stopDry", "3,0")):
+            self.robot.last = 0
+            method, params = sent(op, 0, {"code": 0})
+            self.assertEqual(params["in"], [{"piid": 10, "value": value}] if value else [])
+
+        self.api.send = Mock(return_value=[{"code": -1}])
+        for op, value in (("fan", 9), ("water", 0), ("fan", True), ("fan", 1)):
+            with self.assertRaises(Failure):
+                self.robot.request({"op": op, "unit": unit, "value": value})
+        self.assertEqual(self.api.send.call_count, 1, "invalid values are never sent")
+        self.robot.values["status"] = 4
+        self.api.send = Mock()
+        with self.assertRaises(Failure):
+            self.robot.request({"op": "mode", "unit": unit, "value": 1})
+        self.api.send.assert_not_called()
 
     def test_invalid_or_missing_readings(self):
         self.assertEqual(dreame.readings([dict(ROWS[0], code=4), dict(ROWS[2], value=123), None]), {})
